@@ -127,7 +127,7 @@ html[dir="rtl"] .crumbs li + li::before { transform: scaleX(-1); }
 .list-head { background: var(--surface-variant); border-bottom: 1px solid var(--outline); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
 .list-head span:last-child { text-align: end; min-width: 0; }
 .file-list { list-style: none; }
-.file-item { border-bottom: 1px solid var(--outline); transition: background 0.15s; }
+.file-item { position: relative; border-bottom: 1px solid var(--outline); transition: background 0.15s; }
 .file-item:last-child { border-bottom: none; }
 .file-item:hover { background: var(--surface-variant); }
 .file-info { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
@@ -209,3 +209,12 @@ html[dir="rtl"] .modal-head { padding: var(--space-2) var(--space-4) var(--space
 @media (prefers-reduced-motion: reduce) {
     * { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition: none !important; }
 }
+
+/* The folder link covers the row. Download actions remain independent above it. */
+.file-item.dir .file-name::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-sm); }
+.file-item.dir:has(.file-name:hover) { background: var(--primary-container); }
+.file-item.dir:has(.file-name:active) { background: var(--outline); }
+.file-item.dir:has(.file-name:focus-visible) { outline: 3px solid var(--primary); outline-offset: -3px; background: var(--primary-container); }
+.file-item.dir .file-name:focus-visible { outline: none; }
+.file-item.dir .file-actions { position: relative; z-index: 1; pointer-events: none; }
+.file-item.dir .file-actions a { pointer-events: auto; }
