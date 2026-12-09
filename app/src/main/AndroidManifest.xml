@@ -37,12 +37,12 @@
         </activity>
 
         <activity
-            android:name="com.share.with.CrashActivity"
+            android:name="com.share.with.ui.CrashActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
         <service
-            android:name="com.share.with.FileSharingService"
+            android:name="com.share.with.server.FileSharingService"
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="dataSync" />

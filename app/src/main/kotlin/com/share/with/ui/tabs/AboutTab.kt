@@ -28,13 +28,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import com.share.with.AppShapes
 import com.share.with.R
-import com.share.with.Size
-import com.share.with.Spacing
 import com.share.with.ui.components.AppCard
 import com.share.with.ui.components.CardBody
 import com.share.with.ui.components.SectionHeader
+import com.share.with.ui.theme.AppShapes
+import com.share.with.ui.theme.Size
+import com.share.with.ui.theme.Spacing
 
 private const val REPO_URL = "https://github.com/sudo-py-dev/ShareWith"
 private const val ISSUES_URL = "$REPO_URL/issues/new"

@@ -1,5 +1,9 @@
 package com.share.with
 
+import com.share.with.server.ServerManager
+import com.share.with.state.AppState
+import com.share.with.state.PendingConnection
+import com.share.with.state.SharedItem
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals

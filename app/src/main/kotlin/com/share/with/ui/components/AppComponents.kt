@@ -31,11 +31,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import com.share.with.AppShapes
-import com.share.with.Elevation
-import com.share.with.Motion
-import com.share.with.Size
-import com.share.with.Spacing
+import com.share.with.ui.theme.AppShapes
+import com.share.with.ui.theme.Elevation
+import com.share.with.ui.theme.Motion
+import com.share.with.ui.theme.Size
+import com.share.with.ui.theme.Spacing
 
 /** The one card style used by every screen. Change it here to restyle the app. */
 @Composable

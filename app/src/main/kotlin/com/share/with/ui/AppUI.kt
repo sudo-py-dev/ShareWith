@@ -1,4 +1,4 @@
-package com.share.with
+package com.share.with.ui
 
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -47,12 +47,18 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
+import com.share.with.R
+import com.share.with.server.FileSharingService
+import com.share.with.state.AppState
 import com.share.with.ui.components.LocalizedContext
 import com.share.with.ui.components.pressScale
 import com.share.with.ui.dialogs.InAppFilePickerDialog
 import com.share.with.ui.tabs.LogsTab
 import com.share.with.ui.tabs.SettingsTab
 import com.share.with.ui.tabs.ShareTab
+import com.share.with.ui.theme.Elevation
+import com.share.with.ui.theme.Motion
+import com.share.with.ui.theme.Spacing
 import com.share.with.ui.utils.hasStoragePermission
 import com.share.with.ui.utils.requestStoragePermission
 

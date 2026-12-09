@@ -1,13 +1,13 @@
-package com.share.with
+package com.share.with.state
 
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
-import java.security.KeyStore
 
 /**
  * Encrypts small secrets (passwords) with an AES-GCM key held in the Android Keystore,

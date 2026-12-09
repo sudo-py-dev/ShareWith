@@ -1,4 +1,4 @@
-package com.share.with
+package com.share.with.ui.theme
 
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape

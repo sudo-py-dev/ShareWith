@@ -1,4 +1,4 @@
-package com.share.with
+package com.share.with.ui
 
 import android.content.Intent
 import android.os.Bundle
@@ -32,10 +32,19 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextDirection
-import com.share.with.ui.components.AppLocale
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
+import com.share.with.MainActivity
+import com.share.with.R
+import com.share.with.state.AppState
+import com.share.with.ui.components.AppLocale
+import com.share.with.ui.theme.Alpha
+import com.share.with.ui.theme.AppShapes
+import com.share.with.ui.theme.FontSizes
+import com.share.with.ui.theme.ShareWithTheme
+import com.share.with.ui.theme.Size
+import com.share.with.ui.theme.Spacing
 
 class CrashActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

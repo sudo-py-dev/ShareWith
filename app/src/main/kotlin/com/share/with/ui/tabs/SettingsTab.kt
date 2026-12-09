@@ -70,22 +70,22 @@ import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.share.with.Alpha
-import com.share.with.AppShapes
-import com.share.with.AppState
-import com.share.with.Elevation
 import com.share.with.R
-import com.share.with.SecurityMode
-import com.share.with.Size
-import com.share.with.Spacing
-import com.share.with.Status
+import com.share.with.state.AppState
+import com.share.with.state.SecurityMode
 import com.share.with.ui.components.AppCard
 import com.share.with.ui.components.SectionHeader
+import com.share.with.ui.theme.Alpha
+import com.share.with.ui.theme.AppShapes
+import com.share.with.ui.theme.Elevation
+import com.share.with.ui.theme.Size
+import com.share.with.ui.theme.Spacing
+import com.share.with.ui.theme.Status
 import com.share.with.ui.utils.isPortAvailable
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
 @Composable
 private fun SettingsSection(

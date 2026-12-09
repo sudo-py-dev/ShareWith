@@ -57,23 +57,23 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import com.share.with.Alpha
-import com.share.with.AppShapes
-import com.share.with.AppState
-import com.share.with.Elevation
-import com.share.with.FileSharingService
-import com.share.with.FontSizes
 import com.share.with.R
-import com.share.with.SecurityMode
-import com.share.with.Size
-import com.share.with.Spacing
-import com.share.with.Status
-import com.share.with.Stroke
+import com.share.with.server.FileSharingService
+import com.share.with.state.AppState
+import com.share.with.state.SecurityMode
 import com.share.with.ui.components.AppCard
-import com.share.with.ui.components.ConnectionsCard
 import com.share.with.ui.components.AppIconButton
+import com.share.with.ui.components.ConnectionsCard
 import com.share.with.ui.components.SharedFileRow
 import com.share.with.ui.components.pressScale
+import com.share.with.ui.theme.Alpha
+import com.share.with.ui.theme.AppShapes
+import com.share.with.ui.theme.Elevation
+import com.share.with.ui.theme.FontSizes
+import com.share.with.ui.theme.Size
+import com.share.with.ui.theme.Spacing
+import com.share.with.ui.theme.Status
+import com.share.with.ui.theme.Stroke
 import com.share.with.ui.utils.generateQrCodeBitmap
 
 @Composable

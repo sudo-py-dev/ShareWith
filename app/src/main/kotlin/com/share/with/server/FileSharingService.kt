@@ -1,4 +1,4 @@
-package com.share.with
+package com.share.with.server
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -13,6 +13,9 @@ import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import com.share.with.MainActivity
+import com.share.with.R
+import com.share.with.state.AppState
 
 class FileSharingService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null

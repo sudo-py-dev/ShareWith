@@ -24,13 +24,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import com.share.with.Alpha
-import com.share.with.AppShapes
 import com.share.with.R
-import com.share.with.SharedItem
-import com.share.with.Size
-import com.share.with.Spacing
-import com.share.with.Status
+import com.share.with.state.SharedItem
+import com.share.with.ui.theme.Alpha
+import com.share.with.ui.theme.AppShapes
+import com.share.with.ui.theme.Size
+import com.share.with.ui.theme.Spacing
+import com.share.with.ui.theme.Status
 
 @Composable
 fun SharedFileRow(

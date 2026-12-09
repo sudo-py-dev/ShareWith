@@ -40,12 +40,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
-import com.share.with.AppShapes
 import com.share.with.R
-import com.share.with.Size
-import com.share.with.Spacing
 import com.share.with.ui.components.KeepLocale
 import com.share.with.ui.components.isolateLtr
+import com.share.with.ui.theme.AppShapes
+import com.share.with.ui.theme.Size
+import com.share.with.ui.theme.Spacing
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
