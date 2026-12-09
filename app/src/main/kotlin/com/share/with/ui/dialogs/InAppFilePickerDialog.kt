@@ -23,6 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,7 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,6 +63,7 @@ fun InAppFilePickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = AppShapes.large,
         confirmButton = {
             if (isDirectoryMode) {
                 Button(onClick = {
@@ -82,14 +84,20 @@ fun InAppFilePickerDialog(
         },
         text = {
             Column(modifier = Modifier.fillMaxWidth().height(Size.listHeight)) {
-                Text(
-                    text = currentDir.absolutePath,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = Spacing.sm),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Surface(
+                    shape = AppShapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.sm),
+                ) {
+                    Text(
+                        text = currentDir.absolutePath,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
 
                 val parentFile = currentDir.parentFile
                 if (parentFile != null && parentFile.canRead()) {
@@ -97,8 +105,9 @@ fun InAppFilePickerDialog(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
+                                .clip(AppShapes.medium)
                                 .clickable { currentDir = parentFile }
-                                .padding(vertical = Spacing.sm),
+                                .padding(vertical = Spacing.md, horizontal = Spacing.sm),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -108,7 +117,7 @@ fun InAppFilePickerDialog(
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                         )
                     }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
 
                 LazyColumn(
@@ -121,6 +130,7 @@ fun InAppFilePickerDialog(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
+                                    .clip(AppShapes.medium)
                                     .clickable {
                                         if (isDir) {
                                             currentDir = file
@@ -129,14 +139,14 @@ fun InAppFilePickerDialog(
                                             onDismiss()
                                         }
                                     }
-                                    .padding(vertical = Spacing.sm, horizontal = Spacing.xs),
+                                    .padding(vertical = Spacing.md, horizontal = Spacing.sm),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
                                 imageVector = if (isDir) Icons.Default.Folder else Icons.AutoMirrored.Filled.InsertDriveFile,
                                 tint = if (isDir) Status.warning else MaterialTheme.colorScheme.primary,
                                 contentDescription = null,
-                                modifier = Modifier.size(Spacing.xl),
+                                modifier = Modifier.size(Size.iconMedium),
                             )
                             Spacer(modifier = Modifier.width(Spacing.md))
                             Text(
