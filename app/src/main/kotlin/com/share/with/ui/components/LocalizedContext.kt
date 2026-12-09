@@ -5,6 +5,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import java.util.Locale
 
 @Composable
@@ -44,4 +46,16 @@ fun KeepLocale(
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(LocalContext provides context, content = content)
+}
+
+/** Applies the app language and its layout direction (rtl for he and ar) to [content]. */
+@Composable
+fun AppLocale(
+    localeCode: String,
+    content: @Composable () -> Unit,
+) {
+    val direction = if (localeCode == "he" || localeCode == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
+    CompositionLocalProvider(LocalLayoutDirection provides direction) {
+        LocalizedContext(localeCode, content)
+    }
 }

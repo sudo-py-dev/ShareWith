@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import com.share.with.Alpha
 import com.share.with.AppShapes
 import com.share.with.R
 import com.share.with.SharedItem
@@ -43,7 +44,7 @@ fun SharedFileRow(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = AppShapes.medium,
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = Alpha.subtle),
     ) {
         Row(
             modifier =
@@ -69,7 +70,7 @@ fun SharedFileRow(
                 Text(
                     text = item.uriString,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = Alpha.text),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

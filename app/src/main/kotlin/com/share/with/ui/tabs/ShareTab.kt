@@ -57,6 +57,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import com.share.with.Alpha
 import com.share.with.AppShapes
 import com.share.with.AppState
 import com.share.with.Elevation
@@ -150,7 +151,7 @@ fun ShareTab(
                                 Modifier
                                     .size(Size.avatar)
                                     .clip(AppShapes.pill)
-                                    .background(accentColor.copy(alpha = 0.18f)),
+                                    .background(accentColor.copy(alpha = Alpha.tintLow)),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
@@ -290,7 +291,7 @@ fun ShareTab(
                         if (qrBitmap != null) {
                             Surface(
                                 shape = AppShapes.medium,
-                                border = BorderStroke(Stroke.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
+                                border = BorderStroke(Stroke.hairline, MaterialTheme.colorScheme.outline.copy(alpha = Alpha.tint)),
                                 color = backgroundColor,
                                 modifier =
                                     Modifier
@@ -357,13 +358,13 @@ fun ShareTab(
                                     imageVector = Icons.Default.FolderOpen,
                                     contentDescription = null,
                                     modifier = Modifier.size(Size.iconLarge),
-                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
+                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = Alpha.medium),
                                 )
                                 Spacer(modifier = Modifier.height(Spacing.sm))
                                 Text(
                                     text = stringResource(R.string.empty_shared_list),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = Alpha.soft),
                                     textAlign = TextAlign.Center,
                                 )
                             }
@@ -485,7 +486,7 @@ fun ShareTab(
                                 Text(
                                     text = stringResource(R.string.no_active_sessions),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = Alpha.soft),
                                     modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.sm),
                                     textAlign = TextAlign.Center,
                                 )
@@ -505,7 +506,7 @@ fun ShareTab(
                                 Text(
                                     text = stringResource(R.string.no_pending_approvals),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = Alpha.soft),
                                     modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.sm),
                                     textAlign = TextAlign.Center,
                                 )
@@ -544,9 +545,9 @@ fun ConnectionTabChip(
     onClick: () -> Unit,
     highlightColor: Color = MaterialTheme.colorScheme.primary,
 ) {
-    val containerColor = if (selected) highlightColor.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+    val containerColor = if (selected) highlightColor.copy(alpha = Alpha.faint) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = Alpha.soft)
     val contentColor = if (selected) highlightColor else MaterialTheme.colorScheme.onSurfaceVariant
-    val strokeColor = if (selected) highlightColor.copy(alpha = 0.5f) else Color.Transparent
+    val strokeColor = if (selected) highlightColor.copy(alpha = Alpha.soft) else Color.Transparent
 
     Surface(
         onClick = onClick,
