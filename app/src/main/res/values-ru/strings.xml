@@ -159,4 +159,6 @@
     <!-- Description -->
     <string name="description_label">Описание</string>
     <string name="description_text">Высокопроизводительное, безопасное и удобное приложение для обмена файлами в локальной сети.</string>
+    <string name="about_source_code">Исходный код на GitHub</string>
+    <string name="about_report_issue">Сообщить о проблеме</string>
 </resources>

@@ -159,4 +159,6 @@
     <!-- Description -->
     <string name="description_label">الوصف</string>
     <string name="description_text">تطبيق لمشاركة الملفات على الشبكة المحلية يتميز بالأداء العالي والأمان وسهولة الاستخدام.</string>
+    <string name="about_source_code">الشيفرة المصدرية على GitHub</string>
+    <string name="about_report_issue">الإبلاغ عن مشكلة</string>
 </resources>

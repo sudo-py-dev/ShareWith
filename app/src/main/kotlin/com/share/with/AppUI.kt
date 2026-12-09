@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -157,6 +157,12 @@ fun AppUI() {
                         )
                     },
                     bottomBar = {
+                        val navItemColors =
+                            NavigationBarItemDefaults.colors(
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                            )
                         NavigationBar(
                             containerColor = MaterialTheme.colorScheme.surface,
                             tonalElevation = Elevation.navBar,
@@ -166,24 +172,21 @@ fun AppUI() {
                                 label = { Text(stringResource(R.string.tab_share)) },
                                 selected = currentTab == "Share",
                                 onClick = { currentTab = "Share" },
-                            )
-                            NavigationBarItem(
-                                icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                                label = { Text(stringResource(R.string.tab_settings)) },
-                                selected = currentTab == "Settings",
-                                onClick = { currentTab = "Settings" },
+                                colors = navItemColors,
                             )
                             NavigationBarItem(
                                 icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
                                 label = { Text(stringResource(R.string.tab_logs)) },
                                 selected = currentTab == "Logs",
                                 onClick = { currentTab = "Logs" },
+                                colors = navItemColors,
                             )
                             NavigationBarItem(
-                                icon = { Icon(Icons.Default.Info, contentDescription = null) },
-                                label = { Text(stringResource(R.string.tab_about)) },
-                                selected = currentTab == "About",
-                                onClick = { currentTab = "About" },
+                                icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                                label = { Text(stringResource(R.string.tab_settings)) },
+                                selected = currentTab == "Settings",
+                                onClick = { currentTab = "Settings" },
+                                colors = navItemColors,
                             )
                         }
                     },
@@ -194,7 +197,7 @@ fun AppUI() {
                                 .fillMaxSize()
                                 .padding(paddingValues)
                                 .background(MaterialTheme.colorScheme.background)
-                                .padding(horizontal = Spacing.lg),
+                                .padding(start = Spacing.lg, top = Spacing.lg, end = Spacing.lg),
                     ) {
                         AnimatedContent(
                             targetState = currentTab,
@@ -216,7 +219,6 @@ fun AppUI() {
                                         onSelectCertificate = { certPickerLauncher.launch(arrayOf("application/x-pkcs12")) },
                                     )
                                 "Logs" -> LogsTab()
-                                "About" -> com.share.with.ui.tabs.AboutTab()
                             }
                         }
                     }

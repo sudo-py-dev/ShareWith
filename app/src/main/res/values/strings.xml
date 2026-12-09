@@ -159,4 +159,6 @@
     <string name="library_ktor_desc">Ktor (Server &amp; Netty) - Asynchronous framework for creating microservices and web applications.</string>
     <string name="library_compose_desc">Jetpack Compose - Android’s modern toolkit for building native UI.</string>
     <string name="library_qrcode_desc">QRCode-Kotlin - Simple QRCode generation for Kotlin.</string>
+    <string name="about_source_code">Source code on GitHub</string>
+    <string name="about_report_issue">Report an issue</string>
 </resources>
