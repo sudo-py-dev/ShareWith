@@ -10,6 +10,7 @@ import androidx.core.net.toUri
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.call
 import io.ktor.server.application.install
@@ -84,6 +85,373 @@ object ServerManager {
         }
     }
 
+    /** Installs headers and routes. [strings] picks the page language per request, [notifyPending] raises the approval notification. */
+    internal fun Application.shareWithModule(
+        strings: (String?) -> WebTemplates.WebStrings?,
+        notifyPending: (String, String) -> Unit,
+    ) {
+        install(io.ktor.server.plugins.defaultheaders.DefaultHeaders) {
+            header("X-Content-Type-Options", "nosniff")
+            header("X-Frame-Options", "DENY")
+            header("X-XSS-Protection", "1; mode=block")
+            header(
+                "Content-Security-Policy",
+                "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:;",
+            )
+        }
+
+        routing {
+            get("/style.css") {
+                call.respondText(WebTemplates.getStyleCss(), ContentType.Text.CSS)
+            }
+            get("/") {
+                val ctx = strings(call.request.headers["Accept-Language"])
+                if (ctx == null) {
+                    call.respond(HttpStatusCode.InternalServerError, "Server Context is unavailable")
+                    return@get
+                }
+                val ip = call.request.local.remoteHost
+                if (AppState.blockedIps.contains(ip)) {
+                    call.respondText(WebTemplates.rejectedPage(ctx), ContentType.Text.Html)
+                    return@get
+                }
+                val userAgent = call.request.headers["User-Agent"] ?: "Unknown Device"
+
+                if (isClientAuthorized(call, ip)) {
+                    val idStr = call.request.queryParameters["id"]
+                    val subPath = call.request.queryParameters["subPath"]
+
+                    val webFiles = mutableListOf<WebTemplates.WebFileEntry>()
+                    val breadcrumbs = mutableListOf<Pair<String, String>>()
+                    breadcrumbs.add(Pair(ctx.get(R.string.app_name), "/"))
+
+                    val query = call.request.queryParameters["q"]
+
+                    if (idStr.isNullOrEmpty()) {
+                        if (!query.isNullOrEmpty()) {
+                            val trimmedQuery = query.trim()
+                            for (item in AppState.sharedItems) {
+                                val rootFile = File(item.uriString)
+                                if (rootFile.exists()) {
+                                    if (rootFile.isFile) {
+                                        if (rootFile.name.contains(trimmedQuery, ignoreCase = true)) {
+                                            webFiles.add(
+                                                WebTemplates.WebFileEntry(
+                                                    name = item.name,
+                                                    size = item.size,
+                                                    isDirectory = false,
+                                                    browseUrl = null,
+                                                    downloadUrl = "/download?id=${item.id}",
+                                                ),
+                                            )
+                                        }
+                                    } else {
+                                        searchFilesRecursively(rootFile, trimmedQuery, rootFile, item.id, webFiles)
+                                    }
+                                }
+                            }
+                            webFiles.sortWith(compareBy({ !it.isDirectory }, { it.name.lowercase() }))
+                        } else {
+                            for (item in AppState.sharedItems) {
+                                val browseUrl = if (item.isDirectory) "/?id=${item.id}" else null
+                                val downloadUrl = "/download?id=${item.id}"
+                                webFiles.add(
+                                    WebTemplates.WebFileEntry(
+                                        name = item.name,
+                                        size = item.size,
+                                        isDirectory = item.isDirectory,
+                                        browseUrl = browseUrl,
+                                        downloadUrl = downloadUrl,
+                                    ),
+                                )
+                            }
+                        }
+                    } else {
+                        val sharedItem = AppState.sharedItems.find { it.id == idStr }
+                        if (sharedItem == null || !sharedItem.isDirectory) {
+                            call.respond(HttpStatusCode.NotFound, ctx.get(R.string.err_dir_not_found))
+                            return@get
+                        }
+
+                        val rootFile = File(sharedItem.uriString)
+                        if (!rootFile.exists() || !rootFile.isDirectory) {
+                            call.respond(HttpStatusCode.NotFound, ctx.get(R.string.err_dir_not_found))
+                            return@get
+                        }
+
+                        breadcrumbs.add(Pair(sharedItem.name, "/?id=${sharedItem.id}"))
+
+                        val targetDir = resolveSafePath(rootFile, subPath, ip)
+                        if (targetDir == null) {
+                            call.respond(HttpStatusCode.Forbidden, "Access Denied")
+                            return@get
+                        }
+                        if (!targetDir.exists() || !targetDir.isDirectory) {
+                            call.respond(HttpStatusCode.NotFound, ctx.get(R.string.err_dir_not_found))
+                            return@get
+                        }
+
+                        if (!subPath.isNullOrEmpty()) {
+                            val parts = subPath.split("/").filter { it.isNotEmpty() }
+                            var currentPath = ""
+                            for (part in parts) {
+                                currentPath = if (currentPath.isEmpty()) part else "$currentPath/$part"
+                                val encodedPath = java.net.URLEncoder.encode(currentPath, "UTF-8")
+                                breadcrumbs.add(Pair(part, "/?id=${sharedItem.id}&subPath=$encodedPath"))
+                            }
+                        }
+
+                        if (!query.isNullOrEmpty()) {
+                            val trimmedQuery = query.trim()
+                            searchFilesRecursively(targetDir, trimmedQuery, rootFile, sharedItem.id, webFiles)
+                            webFiles.sortWith(compareBy({ !it.isDirectory }, { it.name.lowercase() }))
+                        } else {
+                            val children = targetDir.listFiles()?.sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() })) ?: emptyList()
+                            for (child in children) {
+                                val relativePath =
+                                    child.canonicalPath.removePrefix(
+                                        rootFile.canonicalPath,
+                                    ).removePrefix(File.separator)
+                                val urlPath = relativePath.replace(File.separatorChar, '/')
+                                val encodedPath = java.net.URLEncoder.encode(urlPath, "UTF-8")
+
+                                val browseUrl = if (child.isDirectory) "/?id=${sharedItem.id}&subPath=$encodedPath" else null
+                                val downloadUrl = "/download?id=${sharedItem.id}&subPath=$encodedPath"
+
+                                webFiles.add(
+                                    WebTemplates.WebFileEntry(
+                                        name = child.name,
+                                        size = if (child.isDirectory) 0L else child.length(),
+                                        isDirectory = child.isDirectory,
+                                        browseUrl = browseUrl,
+                                        downloadUrl = downloadUrl,
+                                    ),
+                                )
+                            }
+                        }
+                    }
+
+                    call.respondText(
+                        WebTemplates.fileListPage(ctx, webFiles, breadcrumbs, query),
+                        ContentType.Text.Html,
+                    )
+                    return@get
+                }
+
+                when (AppState.securityMode) {
+                    SecurityMode.PASSWORD -> {
+                        val csrfToken = UUID.randomUUID().toString()
+                        csrfTokens[ip] = csrfToken
+                        call.respondText(WebTemplates.loginPage(ctx, null, csrfToken), ContentType.Text.Html)
+                    }
+                    SecurityMode.MANUAL_APPROVAL -> {
+                        val tokenParam = call.request.queryParameters["token"]
+                        if (tokenParam != null && isValidUuid(tokenParam)) {
+                            if (rejectedTokens.contains(tokenParam)) {
+                                call.respondText(WebTemplates.rejectedPage(ctx), ContentType.Text.Html)
+                                return@get
+                            }
+                            val approvedSession = AppState.activeSessions.find { it.token == tokenParam && it.ipAddress == ip }
+                            if (approvedSession != null) {
+                                setSessionCookie(call, tokenParam)
+                                call.respondRedirect("/")
+                                return@get
+                            }
+                            call.respondText(WebTemplates.waitingPage(ctx, tokenParam), ContentType.Text.Html)
+                        } else {
+                            val newToken = UUID.randomUUID().toString()
+                            AppState.addPending(PendingConnection(newToken, ip, userAgent))
+                            AppState.addLog("Access request from $ip ($userAgent) - Pending approval")
+                            notifyPending(ip, userAgent)
+                            call.respondText(WebTemplates.waitingPage(ctx, newToken), ContentType.Text.Html)
+                        }
+                    }
+                    else -> {
+                        call.respond(HttpStatusCode.Forbidden, "Access Denied")
+                    }
+                }
+            }
+
+            post("/login") {
+                val ctx = strings(call.request.headers["Accept-Language"])
+                if (ctx == null) {
+                    call.respond(HttpStatusCode.InternalServerError, "Server Context is unavailable")
+                    return@post
+                }
+                val ip = call.request.local.remoteHost
+                val userAgent = call.request.headers["User-Agent"] ?: "Unknown Device"
+
+                val now = System.currentTimeMillis()
+                val attempts = loginAttempts[ip] ?: 0
+                val lastTime = lastAttemptTime[ip] ?: 0L
+
+                if (attempts >= MAX_LOGIN_ATTEMPTS && now - lastTime < LOCKOUT_DURATION_MS) {
+                    AppState.addLog("Rate limit exceeded for $ip")
+                    call.respond(HttpStatusCode.TooManyRequests, "Too many failed attempts. Please try again later.")
+                    return@post
+                }
+
+                val params = call.receiveParameters()
+                val pwd = params["password"]
+                val csrfIn = params["csrf_token"]
+
+                if (csrfIn == null || csrfIn != csrfTokens[ip]) {
+                    AppState.addLog("Security alert! CSRF mismatch from $ip")
+                    call.respond(HttpStatusCode.Forbidden, ctx.get(R.string.err_invalid_session))
+                    return@post
+                }
+                csrfTokens.remove(ip)
+
+                val passwordMatch =
+                    if (pwd != null && AppState.password.isNotEmpty()) {
+                        java.security.MessageDigest.isEqual(
+                            pwd.toByteArray(Charsets.UTF_8),
+                            AppState.password.toByteArray(Charsets.UTF_8),
+                        )
+                    } else {
+                        pwd == AppState.password
+                    }
+
+                if (passwordMatch) {
+                    loginAttempts.remove(ip)
+                    lastAttemptTime.remove(ip)
+                    val newToken = UUID.randomUUID().toString()
+                    AppState.addActive(newToken, ip, userAgent)
+                    AppState.addLog("Authentication successful for $ip ($userAgent)")
+                    setSessionCookie(call, newToken)
+                    call.respondRedirect("/")
+                } else {
+                    loginAttempts[ip] = attempts + 1
+                    lastAttemptTime[ip] = now
+                    AppState.addLog("Authentication failed for $ip ($userAgent) - Invalid password")
+                    val errorMsg = ctx.get(R.string.web_login_error)
+                    val nextCsrf = UUID.randomUUID().toString()
+                    csrfTokens[ip] = nextCsrf
+                    call.respondText(
+                        WebTemplates.loginPage(ctx, errorMsg, nextCsrf),
+                        ContentType.Text.Html,
+                    )
+                }
+            }
+
+            get("/approve-check") {
+                val token = call.request.queryParameters["token"]
+                val ip = call.request.local.remoteHost
+                if (token == null || !isValidUuid(token)) {
+                    call.respondText("{\"status\":\"invalid\"}", ContentType.Application.Json)
+                    return@get
+                }
+
+                var status = "pending"
+                val timeoutMs = 30_000L
+                val checkIntervalMs = 500L
+                val startTime = System.currentTimeMillis()
+
+                while (System.currentTimeMillis() - startTime < timeoutMs) {
+                    status =
+                        when {
+                            AppState.activeSessions.any { it.token == token && it.ipAddress == ip } -> "approved"
+                            AppState.blockedIps.contains(ip) -> "rejected"
+                            rejectedTokens.contains(token) -> "rejected"
+                            else -> "pending"
+                        }
+                    if (status != "pending") {
+                        break
+                    }
+                    kotlinx.coroutines.delay(checkIntervalMs)
+                }
+
+                if (status == "approved") {
+                    setSessionCookie(call, token)
+                }
+                call.respondText("{\"status\":\"$status\"}", ContentType.Application.Json)
+            }
+
+            get("/download") {
+                val ip = call.request.local.remoteHost
+                val ctx = strings(call.request.headers["Accept-Language"])
+                if (ctx == null) {
+                    call.respond(HttpStatusCode.InternalServerError, "Service Context is unavailable")
+                    return@get
+                }
+
+                if (!isClientAuthorized(call, ip)) {
+                    call.respond(HttpStatusCode.Forbidden, "Access Denied")
+                    return@get
+                }
+
+                val idStr = call.request.queryParameters["id"]
+                val subPath = call.request.queryParameters["subPath"]
+                val isPreview = call.request.queryParameters["preview"] == "true"
+                if (idStr.isNullOrEmpty()) {
+                    call.respond(HttpStatusCode.BadRequest, "Missing or invalid file ID")
+                    return@get
+                }
+
+                val sharedItem = AppState.sharedItems.find { it.id == idStr }
+                if (sharedItem == null) {
+                    call.respond(HttpStatusCode.NotFound, ctx.get(R.string.err_file_not_found))
+                    return@get
+                }
+
+                val rootFile = File(sharedItem.uriString)
+                if (!rootFile.exists()) {
+                    call.respond(HttpStatusCode.NotFound, ctx.get(R.string.err_file_not_found))
+                    return@get
+                }
+
+                val targetFile = resolveSafePath(rootFile, subPath, ip)
+                if (targetFile == null) {
+                    call.respond(HttpStatusCode.Forbidden, "Access Denied")
+                    return@get
+                }
+
+                if (!targetFile.exists()) {
+                    call.respond(HttpStatusCode.NotFound, ctx.get(R.string.err_file_not_found))
+                    return@get
+                }
+
+                if (targetFile.isFile) {
+                    AppState.addLog("File ${if (isPreview) "previewed" else "downloaded"}: ${targetFile.name} by $ip")
+                    val encodedName = java.net.URLEncoder.encode(targetFile.name, "UTF-8").replace("+", "%20")
+                    val disposition = if (isPreview) "inline" else "attachment"
+                    if (isPreview) {
+                        call.response.header("Content-Security-Policy", "default-src 'none'; sandbox")
+                    }
+                    call.response.header(
+                        HttpHeaders.ContentDisposition,
+                        "$disposition; filename=\"$encodedName\"; filename*=UTF-8''$encodedName",
+                    )
+                    call.respondFile(targetFile)
+                } else if (targetFile.isDirectory) {
+                    AppState.addLog("Directory download (as ZIP) started: ${targetFile.name} by $ip")
+                    val encodedName = java.net.URLEncoder.encode("${targetFile.name}.zip", "UTF-8").replace("+", "%20")
+                    call.response.header(
+                        HttpHeaders.ContentDisposition,
+                        "attachment; filename=\"$encodedName\"; filename*=UTF-8''$encodedName",
+                    )
+                    val buffer = ByteArray(64 * 1024)
+                    call.respondOutputStream(ContentType.Application.Zip) {
+                        val fileCount = java.util.concurrent.atomic.AtomicInteger(0)
+                        ZipOutputStream(this).use { zos ->
+                            zipDirectory(targetFile, "", zos, 0, fileCount, rootFile, buffer)
+                        }
+                    }
+                    AppState.addLog("Directory download (as ZIP) completed: ${targetFile.name} by $ip")
+                }
+            }
+        }
+    }
+
+    /** Test entry point for the routes. */
+    internal fun install(
+        app: Application,
+        strings: (String?) -> WebTemplates.WebStrings?,
+        notifyPending: (String, String) -> Unit = { _, _ -> },
+    ) {
+        app.shareWithModule(strings, notifyPending)
+    }
+
     fun start(
         context: Context,
         port: Int,
@@ -143,357 +511,10 @@ object ServerManager {
                         }
                         AppState.isHttpsActive = sslSuccess
                     }) {
-                        install(io.ktor.server.plugins.defaultheaders.DefaultHeaders) {
-                            header("X-Content-Type-Options", "nosniff")
-                            header("X-Frame-Options", "DENY")
-                            header("X-XSS-Protection", "1; mode=block")
-                            header(
-                                "Content-Security-Policy",
-                                "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:;",
-                            )
-                        }
-
-                        routing {
-                            get("/style.css") {
-                                call.respondText(WebTemplates.getStyleCss(), ContentType.Text.CSS)
-                            }
-                            get("/") {
-                                val ctx = appContext?.let { WebTemplates.localize(it, call.request.headers["Accept-Language"]) }
-                                if (ctx == null) {
-                                    call.respond(HttpStatusCode.InternalServerError, "Server Context is unavailable")
-                                    return@get
-                                }
-                                val ip = call.request.local.remoteHost
-                                if (AppState.blockedIps.contains(ip)) {
-                                    call.respondText(WebTemplates.rejectedPage(ctx), ContentType.Text.Html)
-                                    return@get
-                                }
-                                val userAgent = call.request.headers["User-Agent"] ?: "Unknown Device"
-
-                                if (isClientAuthorized(call, ip)) {
-                                    val idStr = call.request.queryParameters["id"]
-                                    val subPath = call.request.queryParameters["subPath"]
-
-                                    val webFiles = mutableListOf<WebTemplates.WebFileEntry>()
-                                    val breadcrumbs = mutableListOf<Pair<String, String>>()
-                                    breadcrumbs.add(Pair(ctx.getString(R.string.app_name), "/"))
-
-                                    val query = call.request.queryParameters["q"]
-
-                                    if (idStr.isNullOrEmpty()) {
-                                        if (!query.isNullOrEmpty()) {
-                                            val trimmedQuery = query.trim()
-                                            for (item in AppState.sharedItems) {
-                                                val rootFile = File(item.uriString)
-                                                if (rootFile.exists()) {
-                                                    if (rootFile.isFile) {
-                                                        if (rootFile.name.contains(trimmedQuery, ignoreCase = true)) {
-                                                            webFiles.add(
-                                                                WebTemplates.WebFileEntry(
-                                                                    name = item.name,
-                                                                    size = item.size,
-                                                                    isDirectory = false,
-                                                                    browseUrl = null,
-                                                                    downloadUrl = "/download?id=${item.id}",
-                                                                ),
-                                                            )
-                                                        }
-                                                    } else {
-                                                        searchFilesRecursively(rootFile, trimmedQuery, rootFile, item.id, webFiles)
-                                                    }
-                                                }
-                                            }
-                                            webFiles.sortWith(compareBy({ !it.isDirectory }, { it.name.lowercase() }))
-                                        } else {
-                                            for (item in AppState.sharedItems) {
-                                                val browseUrl = if (item.isDirectory) "/?id=${item.id}" else null
-                                                val downloadUrl = "/download?id=${item.id}"
-                                                webFiles.add(
-                                                    WebTemplates.WebFileEntry(
-                                                        name = item.name,
-                                                        size = item.size,
-                                                        isDirectory = item.isDirectory,
-                                                        browseUrl = browseUrl,
-                                                        downloadUrl = downloadUrl,
-                                                    ),
-                                                )
-                                            }
-                                        }
-                                    } else {
-                                        val sharedItem = AppState.sharedItems.find { it.id == idStr }
-                                        if (sharedItem == null || !sharedItem.isDirectory) {
-                                            call.respond(HttpStatusCode.NotFound, ctx.getString(R.string.err_dir_not_found))
-                                            return@get
-                                        }
-
-                                        val rootFile = File(sharedItem.uriString)
-                                        if (!rootFile.exists() || !rootFile.isDirectory) {
-                                            call.respond(HttpStatusCode.NotFound, ctx.getString(R.string.err_dir_not_found))
-                                            return@get
-                                        }
-
-                                        breadcrumbs.add(Pair(sharedItem.name, "/?id=${sharedItem.id}"))
-
-                                        val targetDir = resolveSafePath(rootFile, subPath, ip)
-                                        if (targetDir == null) {
-                                            call.respond(HttpStatusCode.Forbidden, "Access Denied")
-                                            return@get
-                                        }
-                                        if (!targetDir.exists() || !targetDir.isDirectory) {
-                                            call.respond(HttpStatusCode.NotFound, ctx.getString(R.string.err_dir_not_found))
-                                            return@get
-                                        }
-
-                                        if (!subPath.isNullOrEmpty()) {
-                                            val parts = subPath.split("/").filter { it.isNotEmpty() }
-                                            var currentPath = ""
-                                            for (part in parts) {
-                                                currentPath = if (currentPath.isEmpty()) part else "$currentPath/$part"
-                                                val encodedPath = java.net.URLEncoder.encode(currentPath, "UTF-8")
-                                                breadcrumbs.add(Pair(part, "/?id=${sharedItem.id}&subPath=$encodedPath"))
-                                            }
-                                        }
-
-                                        if (!query.isNullOrEmpty()) {
-                                            val trimmedQuery = query.trim()
-                                            searchFilesRecursively(targetDir, trimmedQuery, rootFile, sharedItem.id, webFiles)
-                                            webFiles.sortWith(compareBy({ !it.isDirectory }, { it.name.lowercase() }))
-                                        } else {
-                                            val children = targetDir.listFiles()?.sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() })) ?: emptyList()
-                                            for (child in children) {
-                                                val relativePath =
-                                                    child.canonicalPath.removePrefix(
-                                                        rootFile.canonicalPath,
-                                                    ).removePrefix(File.separator)
-                                                val urlPath = relativePath.replace(File.separatorChar, '/')
-                                                val encodedPath = java.net.URLEncoder.encode(urlPath, "UTF-8")
-
-                                                val browseUrl = if (child.isDirectory) "/?id=${sharedItem.id}&subPath=$encodedPath" else null
-                                                val downloadUrl = "/download?id=${sharedItem.id}&subPath=$encodedPath"
-
-                                                webFiles.add(
-                                                    WebTemplates.WebFileEntry(
-                                                        name = child.name,
-                                                        size = if (child.isDirectory) 0L else child.length(),
-                                                        isDirectory = child.isDirectory,
-                                                        browseUrl = browseUrl,
-                                                        downloadUrl = downloadUrl,
-                                                    ),
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    call.respondText(
-                                        WebTemplates.fileListPage(ctx, webFiles, breadcrumbs, query),
-                                        ContentType.Text.Html,
-                                    )
-                                    return@get
-                                }
-
-                                when (AppState.securityMode) {
-                                    SecurityMode.PASSWORD -> {
-                                        val csrfToken = UUID.randomUUID().toString()
-                                        csrfTokens[ip] = csrfToken
-                                        call.respondText(WebTemplates.loginPage(ctx, null, csrfToken), ContentType.Text.Html)
-                                    }
-                                    SecurityMode.MANUAL_APPROVAL -> {
-                                        val tokenParam = call.request.queryParameters["token"]
-                                        if (tokenParam != null && isValidUuid(tokenParam)) {
-                                            if (rejectedTokens.contains(tokenParam)) {
-                                                call.respondText(WebTemplates.rejectedPage(ctx), ContentType.Text.Html)
-                                                return@get
-                                            }
-                                            val approvedSession = AppState.activeSessions.find { it.token == tokenParam && it.ipAddress == ip }
-                                            if (approvedSession != null) {
-                                                setSessionCookie(call, tokenParam)
-                                                call.respondRedirect("/")
-                                                return@get
-                                            }
-                                            call.respondText(WebTemplates.waitingPage(ctx, tokenParam), ContentType.Text.Html)
-                                        } else {
-                                            val newToken = UUID.randomUUID().toString()
-                                            AppState.addPending(PendingConnection(newToken, ip, userAgent))
-                                            AppState.addLog("Access request from $ip ($userAgent) - Pending approval")
-                                            showPendingConnectionNotification(ctx, ip, userAgent)
-                                            call.respondText(WebTemplates.waitingPage(ctx, newToken), ContentType.Text.Html)
-                                        }
-                                    }
-                                    else -> {
-                                        call.respond(HttpStatusCode.Forbidden, "Access Denied")
-                                    }
-                                }
-                            }
-
-                            post("/login") {
-                                val ctx = appContext?.let { WebTemplates.localize(it, call.request.headers["Accept-Language"]) }
-                                if (ctx == null) {
-                                    call.respond(HttpStatusCode.InternalServerError, "Server Context is unavailable")
-                                    return@post
-                                }
-                                val ip = call.request.local.remoteHost
-                                val userAgent = call.request.headers["User-Agent"] ?: "Unknown Device"
-
-                                val now = System.currentTimeMillis()
-                                val attempts = loginAttempts[ip] ?: 0
-                                val lastTime = lastAttemptTime[ip] ?: 0L
-
-                                if (attempts >= MAX_LOGIN_ATTEMPTS && now - lastTime < LOCKOUT_DURATION_MS) {
-                                    AppState.addLog("Rate limit exceeded for $ip")
-                                    call.respond(HttpStatusCode.TooManyRequests, "Too many failed attempts. Please try again later.")
-                                    return@post
-                                }
-
-                                val params = call.receiveParameters()
-                                val pwd = params["password"]
-                                val csrfIn = params["csrf_token"]
-
-                                if (csrfIn == null || csrfIn != csrfTokens[ip]) {
-                                    AppState.addLog("Security alert! CSRF mismatch from $ip")
-                                    call.respond(HttpStatusCode.Forbidden, ctx.getString(R.string.err_invalid_session))
-                                    return@post
-                                }
-                                csrfTokens.remove(ip)
-
-                                val passwordMatch =
-                                    if (pwd != null && AppState.password.isNotEmpty()) {
-                                        java.security.MessageDigest.isEqual(
-                                            pwd.toByteArray(Charsets.UTF_8),
-                                            AppState.password.toByteArray(Charsets.UTF_8),
-                                        )
-                                    } else {
-                                        pwd == AppState.password
-                                    }
-
-                                if (passwordMatch) {
-                                    loginAttempts.remove(ip)
-                                    lastAttemptTime.remove(ip)
-                                    val newToken = UUID.randomUUID().toString()
-                                    AppState.addActive(newToken, ip, userAgent)
-                                    AppState.addLog("Authentication successful for $ip ($userAgent)")
-                                    setSessionCookie(call, newToken)
-                                    call.respondRedirect("/")
-                                } else {
-                                    loginAttempts[ip] = attempts + 1
-                                    lastAttemptTime[ip] = now
-                                    AppState.addLog("Authentication failed for $ip ($userAgent) - Invalid password")
-                                    val errorMsg = ctx.getString(R.string.web_login_error)
-                                    val nextCsrf = UUID.randomUUID().toString()
-                                    csrfTokens[ip] = nextCsrf
-                                    call.respondText(
-                                        WebTemplates.loginPage(ctx, errorMsg, nextCsrf),
-                                        ContentType.Text.Html,
-                                    )
-                                }
-                            }
-
-                            get("/approve-check") {
-                                val token = call.request.queryParameters["token"]
-                                val ip = call.request.local.remoteHost
-                                if (token == null || !isValidUuid(token)) {
-                                    call.respondText("{\"status\":\"invalid\"}", ContentType.Application.Json)
-                                    return@get
-                                }
-
-                                var status = "pending"
-                                val timeoutMs = 30_000L
-                                val checkIntervalMs = 500L
-                                val startTime = System.currentTimeMillis()
-
-                                while (System.currentTimeMillis() - startTime < timeoutMs) {
-                                    status =
-                                        when {
-                                            AppState.activeSessions.any { it.token == token && it.ipAddress == ip } -> "approved"
-                                            AppState.blockedIps.contains(ip) -> "rejected"
-                                            rejectedTokens.contains(token) -> "rejected"
-                                            else -> "pending"
-                                        }
-                                    if (status != "pending") {
-                                        break
-                                    }
-                                    kotlinx.coroutines.delay(checkIntervalMs)
-                                }
-
-                                if (status == "approved") {
-                                    setSessionCookie(call, token)
-                                }
-                                call.respondText("{\"status\":\"$status\"}", ContentType.Application.Json)
-                            }
-
-                            get("/download") {
-                                val ip = call.request.local.remoteHost
-                                val ctx = appContext?.let { WebTemplates.localize(it, call.request.headers["Accept-Language"]) }
-                                if (ctx == null) {
-                                    call.respond(HttpStatusCode.InternalServerError, "Service Context is unavailable")
-                                    return@get
-                                }
-
-                                if (!isClientAuthorized(call, ip)) {
-                                    call.respond(HttpStatusCode.Forbidden, "Access Denied")
-                                    return@get
-                                }
-
-                                val idStr = call.request.queryParameters["id"]
-                                val subPath = call.request.queryParameters["subPath"]
-                                val isPreview = call.request.queryParameters["preview"] == "true"
-                                if (idStr.isNullOrEmpty()) {
-                                    call.respond(HttpStatusCode.BadRequest, "Missing or invalid file ID")
-                                    return@get
-                                }
-
-                                val sharedItem = AppState.sharedItems.find { it.id == idStr }
-                                if (sharedItem == null) {
-                                    call.respond(HttpStatusCode.NotFound, ctx.getString(R.string.err_file_not_found))
-                                    return@get
-                                }
-
-                                val rootFile = File(sharedItem.uriString)
-                                if (!rootFile.exists()) {
-                                    call.respond(HttpStatusCode.NotFound, ctx.getString(R.string.err_file_not_found))
-                                    return@get
-                                }
-
-                                val targetFile = resolveSafePath(rootFile, subPath, ip)
-                                if (targetFile == null) {
-                                    call.respond(HttpStatusCode.Forbidden, "Access Denied")
-                                    return@get
-                                }
-
-                                if (!targetFile.exists()) {
-                                    call.respond(HttpStatusCode.NotFound, ctx.getString(R.string.err_file_not_found))
-                                    return@get
-                                }
-
-                                if (targetFile.isFile) {
-                                    AppState.addLog("File ${if (isPreview) "previewed" else "downloaded"}: ${targetFile.name} by $ip")
-                                    val encodedName = java.net.URLEncoder.encode(targetFile.name, "UTF-8").replace("+", "%20")
-                                    val disposition = if (isPreview) "inline" else "attachment"
-                                    if (isPreview) {
-                                        call.response.header("Content-Security-Policy", "default-src 'none'; sandbox")
-                                    }
-                                    call.response.header(
-                                        HttpHeaders.ContentDisposition,
-                                        "$disposition; filename=\"$encodedName\"; filename*=UTF-8''$encodedName",
-                                    )
-                                    call.respondFile(targetFile)
-                                } else if (targetFile.isDirectory) {
-                                    AppState.addLog("Directory download (as ZIP) started: ${targetFile.name} by $ip")
-                                    val encodedName = java.net.URLEncoder.encode("${targetFile.name}.zip", "UTF-8").replace("+", "%20")
-                                    call.response.header(
-                                        HttpHeaders.ContentDisposition,
-                                        "attachment; filename=\"$encodedName\"; filename*=UTF-8''$encodedName",
-                                    )
-                                    val buffer = ByteArray(64 * 1024)
-                                    call.respondOutputStream(ContentType.Application.Zip) {
-                                        val fileCount = java.util.concurrent.atomic.AtomicInteger(0)
-                                        ZipOutputStream(this).use { zos ->
-                                            zipDirectory(targetFile, "", zos, 0, fileCount, rootFile, buffer)
-                                        }
-                                    }
-                                    AppState.addLog("Directory download (as ZIP) completed: ${targetFile.name} by $ip")
-                                }
-                            }
-                        }
+                        shareWithModule(
+                            strings = { lang -> appContext?.let { WebTemplates.ContextStrings(WebTemplates.localize(it, lang)) } },
+                            notifyPending = { ip, ua -> appContext?.let { showPendingConnectionNotification(it, ip, ua) } },
+                        )
                     }
                 nettyServer.start(wait = false)
                 server = nettyServer
@@ -562,6 +583,13 @@ object ServerManager {
         }, 60, java.util.concurrent.TimeUnit.SECONDS)
     }
 
+    internal fun clearSecurityState() {
+        rejectedTokens.clear()
+        csrfTokens.clear()
+        loginAttempts.clear()
+        lastAttemptTime.clear()
+    }
+
     fun stop() {
         AppState.serverStopping = true
         Thread {
@@ -573,10 +601,7 @@ object ServerManager {
                 AppState.serverRunning = false
                 AppState.isHttpsActive = false
                 AppState.clearActiveAndPending()
-                rejectedTokens.clear()
-                csrfTokens.clear()
-                loginAttempts.clear()
-                lastAttemptTime.clear()
+                clearSecurityState()
                 appContext = null
                 AppState.addLog("Server stopped")
             } catch (e: Exception) {

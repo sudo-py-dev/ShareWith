@@ -100,6 +100,7 @@ dependencies {
     testImplementation(libs.kotlin.test.junit5)
     testImplementation(libs.junit.jupiter.engine)
     testImplementation(libs.json)
+    testImplementation(libs.ktor.server.test.host)
 
     // Android Activity Compose
     implementation(libs.androidx.activity.compose)
