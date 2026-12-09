@@ -172,4 +172,6 @@
     <string name="cd_toggle_password">Mostrar/ocultar contraseña</string>
     <string name="cd_dismiss_warning">Descartar advertencia</string>
     <string name="version_unknown">Desconocido</string>
+    <string name="web_up_button">Subir un nivel</string>
+    <string name="web_path_label">Ruta de la carpeta</string>
 </resources>

@@ -2,135 +2,151 @@
 <html {dir}>
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <link rel="stylesheet" href="/style.css">
     <title>{title}</title>
+</head>
+<body>
+    {sprite}
+    <header class="app-bar">
+        <div class="app-bar-inner">
+            <svg class="icon icon-lg app-bar-icon" aria-hidden="true"><use href="#i-share"/></svg>
+            <span class="app-bar-title">{appName}</span>
+        </div>
+    </header>
+
+    <main class="page">
+        <div class="toolbar">
+            {upHtml}
+            <nav class="crumbs" aria-label="{pathLabel}">
+                <ol>{breadcrumbsHtml}</ol>
+            </nav>
+        </div>
+
+        {searchBarHtml}
+
+        <section class="card list-card">
+            <div class="list-head" aria-hidden="true">
+                <span>{headerName}</span>
+                <span>{headerSize}</span>
+                <span>{headerActions}</span>
+            </div>
+            <ul class="file-list" id="fileListContainer">
+                {itemsHtml}
+            </ul>
+        </section>
+    </main>
+
+    <div id="previewModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle" hidden>
+        <div class="modal-card card">
+            <div class="modal-head">
+                <h2 id="previewTitle"></h2>
+                <button type="button" id="previewClose" class="icon-btn" aria-label="{closeLabel}">
+                    <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+                </button>
+            </div>
+            <div id="previewContent" class="modal-body"></div>
+        </div>
+    </div>
+
     <script>
+        var LOADING_LABEL = '{loadingLabel}';
+        var LOAD_ERROR_LABEL = '{loadErrorLabel}';
+        var EMPTY_SEARCH_LABEL = '{emptySearchText}';
+        var IMAGE_EXT = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+        var lastFocus = null;
+
         function performSearch(event) {
             if (event) event.preventDefault();
-            const query = document.getElementById('searchInput').value.trim();
-            const url = new URL(window.location.href);
-            if (query) {
-                url.searchParams.set('q', query);
-            } else {
-                url.searchParams.delete('q');
-            }
+            var query = document.getElementById('searchInput').value.trim();
+            var url = new URL(window.location.href);
+            if (query) { url.searchParams.set('q', query); } else { url.searchParams.delete('q'); }
             window.location.href = url.toString();
         }
 
-        function filterFiles(event) {
-            if (event && event.key === 'Enter') {
-                performSearch(event);
-                return;
-            }
-
-            const query = document.getElementById('searchInput').value.toLowerCase().trim();
-            const items = document.querySelectorAll('.file-item');
-            let count = 0;
-            items.forEach(item => {
-                const name = item.querySelector('.file-name').textContent.toLowerCase();
-                const path = item.querySelector('.file-path') ? item.querySelector('.file-path').textContent.toLowerCase() : '';
-                if (name.includes(query) || path.includes(query)) {
-                    item.style.display = 'grid';
-                    count++;
-                } else {
-                    item.style.display = 'none';
-                }
+        function filterFiles() {
+            var query = document.getElementById('searchInput').value.toLowerCase().trim();
+            var items = document.querySelectorAll('.file-item');
+            var count = 0;
+            items.forEach(function (item) {
+                var name = item.querySelector('.file-name').textContent.toLowerCase();
+                var pathEl = item.querySelector('.file-path');
+                var path = pathEl ? pathEl.textContent.toLowerCase() : '';
+                var match = name.includes(query) || path.includes(query);
+                item.hidden = !match;
+                if (match) count++;
             });
-            
-            const emptySearch = document.getElementById('emptySearchState');
+            var empty = document.getElementById('emptySearchState');
             if (count === 0 && items.length > 0) {
-                if (!emptySearch) {
-                    const list = document.getElementById('fileListContainer');
-                    const el = document.createElement('div');
-                    el.id = 'emptySearchState';
-                    el.className = 'empty-state';
-                    el.textContent = '{emptySearchText}';
-                    list.appendChild(el);
+                if (!empty) {
+                    empty = document.createElement('li');
+                    empty.id = 'emptySearchState';
+                    empty.className = 'empty-state';
+                    empty.textContent = EMPTY_SEARCH_LABEL;
+                    document.getElementById('fileListContainer').appendChild(empty);
                 }
-            } else {
-                if (emptySearch) emptySearch.remove();
+            } else if (empty) {
+                empty.remove();
             }
         }
 
-        function previewFile(name, url, ext) {
-            const modal = document.getElementById('previewModal');
-            const title = document.getElementById('previewTitle');
-            const content = document.getElementById('previewContent');
-            
-            title.textContent = name;
-            content.innerHTML = '<div class="preview-loading">{loadingLabel}</div>';
-            modal.style.display = 'flex';
+        function previewFile(button) {
+            var name = button.dataset.name;
+            var url = button.dataset.url;
+            var ext = button.dataset.ext;
+            var modal = document.getElementById('previewModal');
+            var content = document.getElementById('previewContent');
+            lastFocus = button;
+            document.getElementById('previewTitle').textContent = name;
+            var loading = document.createElement('div');
+            loading.className = 'preview-loading';
+            loading.textContent = LOADING_LABEL;
+            content.replaceChildren(loading);
+            modal.hidden = false;
+            document.body.classList.add('modal-open');
+            document.getElementById('previewClose').focus();
 
-            if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext)) {
-                const img = document.createElement('img');
+            if (IMAGE_EXT.includes(ext)) {
+                var img = document.createElement('img');
                 img.className = 'preview-image';
                 img.alt = name;
                 img.src = url;
                 content.replaceChildren(img);
             } else {
                 fetch(url)
-                    .then(r => r.text())
-                    .then(text => {
-                        content.innerHTML = `<pre class="preview-text">${escapeHtml(text)}</pre>`;
+                    .then(function (r) { return r.text(); })
+                    .then(function (text) {
+                        var pre = document.createElement('pre');
+                        pre.className = 'preview-text';
+                        pre.textContent = text;
+                        content.replaceChildren(pre);
                     })
-                    .catch(err => {
-                        const box = document.createElement('div');
+                    .catch(function (err) {
+                        var box = document.createElement('div');
                         box.className = 'error-box';
-                        box.textContent = '{loadErrorLabel}: ' + err;
+                        box.textContent = LOAD_ERROR_LABEL + ': ' + err;
                         content.replaceChildren(box);
                     });
             }
         }
 
         function closePreview() {
-            document.getElementById('previewModal').style.display = 'none';
-            document.getElementById('previewContent').innerHTML = '';
+            document.getElementById('previewModal').hidden = true;
+            document.getElementById('previewContent').replaceChildren();
+            document.body.classList.remove('modal-open');
+            if (lastFocus) lastFocus.focus();
         }
 
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        // Close modal on escape key
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closePreview();
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-preview]');
+            if (btn) { previewFile(btn); return; }
+            if (e.target.id === 'previewModal') closePreview();
+        });
+        document.getElementById('previewClose').addEventListener('click', closePreview);
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !document.getElementById('previewModal').hidden) closePreview();
         });
     </script>
-</head>
-<body>
-    <div class="container file-container">
-        <h1>{appName}</h1>
-        
-        <div class="breadcrumbs">
-            {breadcrumbsHtml}
-        </div>
-        
-        {searchBarHtml}
-        
-        <div class="file-explorer">
-            <div class="file-header">
-                <span>{headerName}</span>
-                <span>{headerType}</span>
-                <span>{headerSize}</span>
-                <span style="text-align: right">{headerActions}</span>
-            </div>
-            <div class="file-list" id="fileListContainer">
-                {itemsHtml}
-            </div>
-        </div>
-    </div>
-
-    <div id="previewModal" class="preview-modal" onclick="if(event.target === this) closePreview()">
-        <div class="preview-container container">
-            <div class="preview-header">
-                <h2 id="previewTitle"></h2>
-                <button class="close-btn" onclick="closePreview()" aria-label="{closeLabel}">✕</button>
-            </div>
-            <div id="previewContent" class="preview-body"></div>
-        </div>
-    </div>
 </body>
 </html>
