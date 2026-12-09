@@ -20,6 +20,8 @@
     <string name="add_folder_button">إضافة مجلد</string>
     <string name="copy_link_button">نسخ الرابط</string>
     <string name="share_link_button">مشاركة الرابط</string>
+    <string name="remove_button">إزالة</string>
+    <string name="close_button">إغلاق</string>
     <string name="clear_all_button">مسح الكل</string>
     <string name="empty_shared_list">لم يتم تحديد أي ملفات. أضف بعض الملفات لبدء المشاركة.</string>
     
