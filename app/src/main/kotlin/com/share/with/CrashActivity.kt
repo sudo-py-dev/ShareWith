@@ -34,8 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 class CrashActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -55,18 +53,18 @@ class CrashActivity : ComponentActivity() {
                             Modifier
                                 .fillMaxSize()
                                 .padding(padding)
-                                .padding(24.dp),
+                                .padding(Spacing.xl),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
                         Icon(
                             imageVector = Icons.Default.ErrorOutline,
                             contentDescription = null,
-                            modifier = Modifier.size(80.dp),
+                            modifier = Modifier.size(Size.hero),
                             tint = MaterialTheme.colorScheme.error,
                         )
 
-                        Spacer(modifier = Modifier.height(24.dp))
+                        Spacer(modifier = Modifier.height(Spacing.xl))
 
                         Text(
                             text = stringResource(R.string.crash_title),
@@ -75,7 +73,7 @@ class CrashActivity : ComponentActivity() {
                             color = MaterialTheme.colorScheme.onBackground,
                         )
 
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(Spacing.sm))
 
                         Text(
                             text = stringResource(R.string.crash_message),
@@ -83,14 +81,14 @@ class CrashActivity : ComponentActivity() {
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
                         )
 
-                        Spacer(modifier = Modifier.height(24.dp))
+                        Spacer(modifier = Modifier.height(Spacing.xl))
 
                         Card(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .heightIn(max = 300.dp),
-                            shape = RoundedCornerShape(12.dp),
+                                    .heightIn(max =Size.logMaxHeight),
+                            shape = AppShapes.medium,
                             colors =
                                 CardDefaults.cardColors(
                                     containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
@@ -100,7 +98,7 @@ class CrashActivity : ComponentActivity() {
                             Column(
                                 modifier =
                                     Modifier
-                                        .padding(16.dp)
+                                        .padding(Spacing.lg)
                                         .verticalScroll(scrollState),
                             ) {
                                 Text(
@@ -111,20 +109,20 @@ class CrashActivity : ComponentActivity() {
                                             color = MaterialTheme.colorScheme.error,
                                         ),
                                 )
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(Spacing.sm))
                                 Text(
                                     text = stackTrace,
                                     style =
                                         MaterialTheme.typography.labelSmall.copy(
                                             fontFamily = FontFamily.Monospace,
-                                            fontSize = 10.sp,
+                                            fontSize = FontSizes.caption,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         ),
                                 )
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(32.dp))
+                        Spacer(modifier = Modifier.height(Size.iconLarge))
 
                         Button(
                             onClick = {
@@ -136,14 +134,14 @@ class CrashActivity : ComponentActivity() {
                                 finish()
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = AppShapes.medium,
                             colors =
                                 ButtonDefaults.buttonColors(
                                     containerColor = MaterialTheme.colorScheme.primary,
                                 ),
                         ) {
                             Icon(Icons.Default.Home, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(Spacing.sm))
                             Text(stringResource(R.string.crash_restart_button))
                         }
                     }

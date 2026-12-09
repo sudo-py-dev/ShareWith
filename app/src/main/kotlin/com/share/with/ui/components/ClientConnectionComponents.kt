@@ -28,12 +28,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.share.with.ActiveSession
+import com.share.with.AppShapes
 import com.share.with.AppState
+import com.share.with.Elevation
 import com.share.with.PendingConnection
 import com.share.with.R
 import com.share.with.ServerManager
+import com.share.with.Size
+import com.share.with.Spacing
+import com.share.with.Status
 
 @Composable
 fun ClientConnectionRow(
@@ -45,14 +49,14 @@ fun ClientConnectionRow(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = AppShapes.large,
         color = backgroundColor,
-        tonalElevation = 1.dp,
+        tonalElevation = Elevation.card,
     ) {
         Row(
             modifier =
                 Modifier
-                    .padding(12.dp)
+                    .padding(Spacing.md)
                     .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -61,7 +65,7 @@ fun ClientConnectionRow(
                 modifier =
                     Modifier
                         .weight(1f)
-                        .padding(end = 12.dp),
+                        .padding(end = Spacing.md),
             ) {
                 Text(
                     text = title,
@@ -81,7 +85,7 @@ fun ClientConnectionRow(
                 }
             }
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
                 content = actions,
             )
@@ -101,17 +105,17 @@ fun PendingApprovalRow(pending: PendingConnection) {
                 AppState.approvePending(pending.token)
                 AppState.addLog("Host APPROVED access to client IP: ${pending.ipAddress}")
             },
-            modifier = Modifier.size(40.dp),
+            modifier = Modifier.size(Size.avatar),
             colors =
                 IconButtonDefaults.filledIconButtonColors(
-                    containerColor = Color(0xFF1E8E3E),
-                    contentColor = Color.White,
+                    containerColor = Status.success,
+                    contentColor = Status.onSuccess,
                 ),
         ) {
             Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = stringResource(R.string.approve_button),
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(Size.iconSmall),
             )
         }
         IconButton(
@@ -119,7 +123,7 @@ fun PendingApprovalRow(pending: PendingConnection) {
                 ServerManager.rejectPending(pending.token)
                 AppState.addLog("Host REJECTED access to client IP: ${pending.ipAddress}")
             },
-            modifier = Modifier.size(40.dp),
+            modifier = Modifier.size(Size.avatar),
             colors =
                 IconButtonDefaults.filledIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.error,
@@ -129,7 +133,7 @@ fun PendingApprovalRow(pending: PendingConnection) {
             Icon(
                 imageVector = Icons.Default.Close,
                 contentDescription = stringResource(R.string.reject_button),
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(Size.iconSmall),
             )
         }
     }
@@ -167,8 +171,8 @@ fun BlockedIpRow(ip: String) {
                 AppState.unblockIp(ip)
                 AppState.addLog("Host UNBLOCKED IP: $ip")
             },
-            modifier = Modifier.height(36.dp),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp),
+            modifier = Modifier.height(Size.control),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Spacing.md),
         ) {
             Text(
                 stringResource(R.string.unblock_button),

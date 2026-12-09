@@ -5,12 +5,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
+import com.share.with.AppShapes
+import com.share.with.Status
 import qrcode.QRCode
 
 fun generateQrCodeBitmap(
     content: String?,
     foregroundColor: Color = Color.Black,
-    backgroundColor: Color = Color.White,
+    backgroundColor: Color = Status.onSuccess,
 ): ImageBitmap? {
     if (content == null) return null
     return try {
