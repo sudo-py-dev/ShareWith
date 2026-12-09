@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,13 +34,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import com.share.with.AppShapes
 import com.share.with.R
 import com.share.with.Size
 import com.share.with.Spacing
+import com.share.with.ui.components.KeepLocale
+import com.share.with.ui.components.isolateLtr
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,39 +65,48 @@ fun InAppFilePickerDialog(
             }
         }
 
+    val localizedContext = LocalContext.current
+
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = AppShapes.large,
         confirmButton = {
-            if (isDirectoryMode) {
-                Button(onClick = {
-                    onPathSelected(currentDir)
-                    onDismiss()
-                }) {
-                    Text(stringResource(R.string.picker_select_folder))
+            KeepLocale(localizedContext) {
+                if (isDirectoryMode) {
+                    Button(onClick = {
+                        onPathSelected(currentDir)
+                        onDismiss()
+                    }) {
+                        Text(stringResource(R.string.picker_select_folder))
+                    }
                 }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel_button))
+            KeepLocale(localizedContext) {
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(R.string.cancel_button))
+                }
             }
         },
         title = {
-            Text(if (isDirectoryMode) stringResource(R.string.picker_select_folder) else stringResource(R.string.picker_select_file))
+            KeepLocale(localizedContext) {
+                Text(if (isDirectoryMode) stringResource(R.string.picker_select_folder) else stringResource(R.string.picker_select_file))
+            }
         },
         text = {
-            Column(modifier = Modifier.fillMaxWidth().height(Size.listHeight)) {
+            KeepLocale(localizedContext) {
+            Column(modifier = Modifier.fillMaxWidth().heightIn(max = Size.listHeight)) {
                 Surface(
                     shape = AppShapes.medium,
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.sm),
                 ) {
                     Text(
-                        text = currentDir.absolutePath,
-                        style = MaterialTheme.typography.bodySmall,
+                        text = isolateLtr(currentDir.absolutePath),
+                        style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Ltr, textAlign = TextAlign.Start),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.sm),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -120,7 +134,7 @@ fun InAppFilePickerDialog(
                 }
 
                 LazyColumn(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(Spacing.xs),
                 ) {
                     items(filesList) { file ->
@@ -138,7 +152,7 @@ fun InAppFilePickerDialog(
                                             onDismiss()
                                         }
                                     }
-                                    .padding(vertical = Spacing.md, horizontal = Spacing.sm),
+                                    .padding(vertical = Spacing.sm, horizontal = Spacing.sm),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
@@ -150,13 +164,15 @@ fun InAppFilePickerDialog(
                             Spacer(modifier = Modifier.width(Spacing.md))
                             Text(
                                 text = file.name,
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content, textAlign = TextAlign.Start),
+                                modifier = Modifier.weight(1f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
                 }
+            }
             }
         },
     )

@@ -57,4 +57,29 @@ class LocalizationTest {
         assertTrue(WebTemplates.isRtl("he") && WebTemplates.isRtl("ar"))
         assertTrue(!WebTemplates.isRtl("en") && !WebTemplates.isRtl("ru"))
     }
+
+    @Test
+    fun pickerStringsAreTranslatedInEveryLocale() {
+        val names = listOf("picker_select_folder", "picker_select_file", "picker_go_up", "cancel_button")
+        fun values(folder: String): Map<String, String> {
+            val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(resDir, "$folder/strings.xml"))
+            val nodes = doc.getElementsByTagName("string")
+            return (0 until nodes.length).associate { nodes.item(it).attributes.getNamedItem("name").nodeValue to nodes.item(it).textContent }
+        }
+        val base = values("values")
+        for (folder in listOf("values-ar", "values-es", "values-fr", "values-iw", "values-ru")) {
+            val other = values(folder)
+            for (name in names) {
+                assertTrue(other[name] != base[name], "$folder: $name is not translated")
+            }
+        }
+    }
+
+    @Test
+    fun isolateLtrKeepsDotFilesAndPathsInOrder() {
+        val wrapped = com.share.with.ui.components.isolateLtr(".AmazeData")
+        assertEquals('\u2066', wrapped.first())
+        assertEquals('\u2069', wrapped.last())
+        assertEquals(".AmazeData", wrapped.substring(1, wrapped.length - 1))
+    }
 }

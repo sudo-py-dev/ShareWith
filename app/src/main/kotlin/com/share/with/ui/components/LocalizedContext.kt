@@ -33,3 +33,15 @@ fun LocalizedContext(
         content = content,
     )
 }
+
+/**
+ * Dialogs and popups compose in their own window, which resets LocalContext to the window context.
+ * Wrap their content with the localized context captured outside the window to keep the app language.
+ */
+@Composable
+fun KeepLocale(
+    context: android.content.Context,
+    content: @Composable () -> Unit,
+) {
+    CompositionLocalProvider(LocalContext provides context, content = content)
+}
