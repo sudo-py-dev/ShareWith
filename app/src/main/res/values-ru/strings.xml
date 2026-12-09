@@ -174,4 +174,10 @@
     <string name="version_unknown">Неизвестно</string>
     <string name="web_up_button">На уровень выше</string>
     <string name="web_path_label">Путь к папке</string>
+    <string name="device_unknown">Неизвестное устройство</string>
+    <string name="device_on_os">%1$s, %2$s</string>
+    <string name="disconnect_button">Отключить</string>
+    <string name="block_button">Заблокировать</string>
+    <string name="connection_requested_at">Запрос в %1$s</string>
+    <string name="connection_since">Подключён с %1$s</string>
 </resources>

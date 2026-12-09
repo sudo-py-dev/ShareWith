@@ -174,4 +174,10 @@
     <string name="version_unknown">Unknown</string>
     <string name="web_up_button">Up one level</string>
     <string name="web_path_label">Folder path</string>
+    <string name="device_unknown">Unknown device</string>
+    <string name="device_on_os">%1$s on %2$s</string>
+    <string name="disconnect_button">Disconnect</string>
+    <string name="block_button">Block</string>
+    <string name="connection_requested_at">Requested at %1$s</string>
+    <string name="connection_since">Connected since %1$s</string>
 </resources>
