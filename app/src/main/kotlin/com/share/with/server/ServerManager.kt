@@ -1,4 +1,4 @@
-package com.share.with
+package com.share.with.server
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -7,6 +7,11 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
+import com.share.with.MainActivity
+import com.share.with.R
+import com.share.with.state.AppState
+import com.share.with.state.PendingConnection
+import com.share.with.state.SecurityMode
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode

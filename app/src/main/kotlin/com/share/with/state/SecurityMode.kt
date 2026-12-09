@@ -1,4 +1,5 @@
-package com.share.with
+package com.share.with.state
+
 
 enum class SecurityMode {
     NONE,

@@ -3,6 +3,7 @@ package com.share.with
 import android.content.Context
 import android.content.Intent
 import android.os.Process
+import com.share.with.ui.CrashActivity
 import kotlin.system.exitProcess
 
 class GlobalExceptionHandler(private val context: Context) : Thread.UncaughtExceptionHandler {

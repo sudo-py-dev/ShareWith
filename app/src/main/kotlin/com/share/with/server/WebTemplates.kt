@@ -1,6 +1,8 @@
-package com.share.with
+package com.share.with.server
 
 import android.content.Context
+import com.share.with.R
+import com.share.with.state.AppState
 import java.util.Locale
 
 object WebTemplates {

@@ -1,5 +1,6 @@
 package com.share.with
 
+import com.share.with.server.WebTemplates
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.test.Test

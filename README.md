@@ -56,12 +56,11 @@ Release builds are signed in CI when a `v*` tag is pushed.
 ```
 app/src/main/kotlin/com/share/with/
   MainActivity.kt        entry point
-  AppState.kt            settings and live state
-  SecretStore.kt         Keystore-backed encryption for saved passwords
-  ServerManager.kt       Ktor server, auth, downloads
-  WebTemplates.kt        HTML pages served to browsers
-  FileSharingService.kt  foreground service
-  ui/                    Compose screens
+  GlobalExceptionHandler.kt  crash handling
+  server/                Ktor routes, templates and foreground service
+  state/                 settings, live state, models and secret storage
+  ui/                    app shell, crash screen, tabs and components
+    theme/               palette, typography and design tokens
 app/src/main/assets/     web page templates and CSS
 app/src/test/            unit tests
 ```

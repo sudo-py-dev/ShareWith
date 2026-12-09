@@ -1,5 +1,6 @@
 package com.share.with.ui.components
 
+
 /** Readable summary of a web client, parsed from its User-Agent header. */
 data class ClientInfo(
     val browser: String?,

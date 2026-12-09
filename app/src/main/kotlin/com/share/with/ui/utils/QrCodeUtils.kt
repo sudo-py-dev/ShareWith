@@ -5,8 +5,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
-import com.share.with.AppShapes
-import com.share.with.Status
+import com.share.with.ui.theme.AppShapes
+import com.share.with.ui.theme.Status
 import qrcode.QRCode
 
 fun generateQrCodeBitmap(

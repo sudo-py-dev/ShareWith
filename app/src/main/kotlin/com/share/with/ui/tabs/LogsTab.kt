@@ -30,13 +30,13 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
-import com.share.with.AppState
-import com.share.with.FontSizes
 import com.share.with.R
-import com.share.with.Size
-import com.share.with.Spacing
-import com.share.with.Status
+import com.share.with.state.AppState
 import com.share.with.ui.components.AppCard
+import com.share.with.ui.theme.FontSizes
+import com.share.with.ui.theme.Size
+import com.share.with.ui.theme.Spacing
+import com.share.with.ui.theme.Status
 
 private val TimestampRegex = Regex("""^\[(\d{2}:\d{2}:\d{2})] (.*)$""")
 

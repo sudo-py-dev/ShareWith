@@ -8,16 +8,16 @@
 
 # 2. Project Specific
 # We keep AppState and data models to prevent serialization issues
--keep class com.share.with.AppState { *; }
--keep class com.share.with.ActiveSession { *; }
--keep class com.share.with.SharedItem { *; }
--keep class com.share.with.PendingConnection { *; }
--keep class com.share.with.SecurityMode { *; }
+-keep class com.share.with.state.AppState { *; }
+-keep class com.share.with.state.ActiveSession { *; }
+-keep class com.share.with.state.SharedItem { *; }
+-keep class com.share.with.state.PendingConnection { *; }
+-keep class com.share.with.state.SecurityMode { *; }
 
 # Keep Activity and Service (standard Android entry points)
 -keep class com.share.with.MainActivity { *; }
--keep class com.share.with.CrashActivity { *; }
--keep class com.share.with.FileSharingService { *; }
+-keep class com.share.with.ui.CrashActivity { *; }
+-keep class com.share.with.server.FileSharingService { *; }
 
 # 3. Ktor (Netty Engine)
 -keep class io.ktor.** { *; }
