@@ -22,6 +22,7 @@ object Size {
     val iconMedium = 28.dp
     val iconLarge = 32.dp
     val control = 36.dp
+    val button = 52.dp
     val avatar = 40.dp
     val logo = 44.dp
     val hero = 80.dp

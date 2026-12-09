@@ -3,6 +3,7 @@ package com.share.with.ui.tabs
 import android.content.Intent
 import android.os.Build
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -22,15 +23,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CloudDone
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,10 +42,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -87,171 +89,164 @@ fun ShareTab(
     ) {
         // Status Card
         item {
+            val isBusy = AppState.serverStopping || AppState.serverStarting
+            val running = AppState.serverRunning
+            val containerColor by animateColorAsState(
+                targetValue = if (running) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
+                label = "statusContainer",
+            )
+            val accentColor by animateColorAsState(
+                targetValue =
+                    when {
+                        isBusy -> Status.warning
+                        running -> Status.success
+                        else -> Status.danger
+                    },
+                label = "statusAccent",
+            )
+            val statusText =
+                when {
+                    AppState.serverStopping -> stringResource(R.string.status_stopping)
+                    AppState.serverStarting -> stringResource(R.string.status_starting)
+                    running -> stringResource(R.string.status_running)
+                    else -> stringResource(R.string.status_stopped)
+                }
+            val toggleServer = {
+                if (running) {
+                    FileSharingService.stopService(context)
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    androidx.core.content.ContextCompat.checkSelfPermission(
+                        context,
+                        android.Manifest.permission.POST_NOTIFICATIONS,
+                    ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                ) {
+                    onRequestNotificationPermission()
+                } else {
+                    AppState.detectLocalIp()
+                    FileSharingService.startService(context)
+                }
+            }
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().animateContentSize(),
                 shape = AppShapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                colors = CardDefaults.cardColors(containerColor = containerColor),
                 elevation = CardDefaults.cardElevation(defaultElevation = Elevation.card),
             ) {
-                Column(modifier = Modifier.padding(Spacing.lg)) {
+                Column(
+                    modifier = Modifier.padding(Spacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.lg),
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                     ) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(Size.avatar)
+                                    .clip(AppShapes.pill)
+                                    .background(accentColor.copy(alpha = 0.18f)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = if (running) Icons.Default.CloudDone else Icons.Default.CloudOff,
+                                contentDescription = null,
+                                tint = accentColor,
+                                modifier = Modifier.size(Size.iconSmall),
+                            )
+                        }
                         Column {
                             Text(
                                 text = stringResource(R.string.server_status),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            val statusDotColor by animateColorAsState(
-                                targetValue =
-                                    if (AppState.serverStopping || AppState.serverStarting) {
-                                        Status.warning
-                                    } else if (AppState.serverRunning) {
-                                        Status.success
-                                    } else {
-                                        Status.danger
-                                    },
-                                label = "statusDot",
+                            Text(
+                                text = statusText,
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                             )
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(top = Spacing.xs),
-                            ) {
-                                Box(
-                                    modifier =
-                                        Modifier
-                                            .size(Spacing.sm)
-                                            .clip(AppShapes.pill)
-                                            .background(statusDotColor),
-                                )
-                                Spacer(modifier = Modifier.width(Spacing.sm))
-                                Text(
-                                    text =
-                                        if (AppState.serverStopping) {
-                                            stringResource(R.string.status_stopping)
-                                        } else if (AppState.serverStarting) {
-                                            stringResource(R.string.status_starting)
-                                        } else if (AppState.serverRunning) {
-                                            stringResource(R.string.status_running)
-                                        } else {
-                                            stringResource(R.string.status_stopped)
-                                        },
-                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                )
-                            }
-                        }
-
-                        Button(
-                            onClick = {
-                                if (AppState.serverRunning) {
-                                    FileSharingService.stopService(context)
-                                } else {
-                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                        val hasPermission =
-                                            androidx.core.content.ContextCompat.checkSelfPermission(
-                                                context,
-                                                android.Manifest.permission.POST_NOTIFICATIONS,
-                                            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-
-                                        if (!hasPermission) {
-                                            onRequestNotificationPermission()
-                                        } else {
-                                            AppState.detectLocalIp()
-                                            FileSharingService.startService(context)
-                                        }
-                                    } else {
-                                        AppState.detectLocalIp()
-                                        FileSharingService.startService(context)
-                                    }
-                                }
-                            },
-                            enabled = !AppState.serverStopping && !AppState.serverStarting,
-                            colors =
-                                ButtonDefaults.buttonColors(
-                                    containerColor = if (AppState.serverRunning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                                ),
-                        ) {
-                            if (AppState.serverStopping) {
-                                Text(stringResource(R.string.status_stopping))
-                            } else if (AppState.serverStarting) {
-                                Text(stringResource(R.string.status_starting))
-                            } else {
-                                Text(
-                                    if (AppState.serverRunning) {
-                                        stringResource(
-                                            R.string.stop_server,
-                                        )
-                                    } else {
-                                        stringResource(R.string.start_server)
-                                    },
-                                )
-                            }
                         }
                     }
 
-                    if (AppState.serverRunning && serverUrl != null) {
-                        Spacer(modifier = Modifier.height(Spacing.md))
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f))
-                        Spacer(modifier = Modifier.height(Spacing.md))
-
-                        Text(
-                            text = stringResource(R.string.server_address),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    Button(
+                        onClick = toggleServer,
+                        enabled = !isBusy,
+                        modifier = Modifier.fillMaxWidth().height(Size.button),
+                        colors =
+                            ButtonDefaults.buttonColors(
+                                containerColor = if (running) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                                contentColor = if (running) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onPrimary,
+                            ),
+                    ) {
+                        Icon(
+                            imageVector = if (running) Icons.Default.Stop else Icons.Default.PlayArrow,
+                            contentDescription = null,
+                            modifier = Modifier.size(Size.iconSmall),
                         )
-                        Row(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = Spacing.xs),
-                            verticalAlignment = Alignment.CenterVertically,
+                        Spacer(modifier = Modifier.width(Spacing.sm))
+                        Text(
+                            text = if (running) stringResource(R.string.stop_server) else stringResource(R.string.start_server),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+
+                    if (running && serverUrl != null) {
+                        Surface(
+                            shape = AppShapes.medium,
+                            color = MaterialTheme.colorScheme.surface,
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text(
-                                text = serverUrl,
-                                style =
-                                    MaterialTheme.typography.bodyLarge.copy(
-                                        color = MaterialTheme.colorScheme.primary,
-                                        fontWeight = FontWeight.SemiBold,
-                                    ),
-                                modifier = Modifier.weight(1f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Row {
-                                IconButton(
-                                    onClick = {
-                                        clipboardManager.setText(AnnotatedString(serverUrl))
-                                        AppState.addLog(context.getString(R.string.log_url_copied))
-                                    },
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.ContentCopy,
-                                        contentDescription = stringResource(R.string.copy_link_button),
-                                        tint = MaterialTheme.colorScheme.primary,
+                            Column(modifier = Modifier.padding(start = Spacing.md, top = Spacing.sm, end = Spacing.xs, bottom = Spacing.xs)) {
+                                Text(
+                                    text = stringResource(R.string.server_address),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        text = serverUrl,
+                                        style =
+                                            MaterialTheme.typography.bodyLarge.copy(
+                                                color = MaterialTheme.colorScheme.primary,
+                                                fontWeight = FontWeight.SemiBold,
+                                            ),
+                                        modifier = Modifier.weight(1f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
-                                }
-                                IconButton(
-                                    onClick = {
-                                        val sendIntent: Intent =
-                                            Intent().apply {
-                                                action = Intent.ACTION_SEND
-                                                putExtra(Intent.EXTRA_TEXT, serverUrl)
-                                                type = "text/plain"
-                                            }
-                                        val shareIntent = Intent.createChooser(sendIntent, null)
-                                        shareIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        context.startActivity(shareIntent)
-                                        AppState.addLog(context.getString(R.string.log_url_shared))
-                                    },
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Share,
-                                        contentDescription = stringResource(R.string.share_link_button),
-                                        tint = MaterialTheme.colorScheme.primary,
-                                    )
+                                    IconButton(
+                                        onClick = {
+                                            clipboardManager.setText(AnnotatedString(serverUrl))
+                                            AppState.addLog(context.getString(R.string.log_url_copied))
+                                        },
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.ContentCopy,
+                                            contentDescription = stringResource(R.string.copy_link_button),
+                                            tint = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = {
+                                            val sendIntent: Intent =
+                                                Intent().apply {
+                                                    action = Intent.ACTION_SEND
+                                                    putExtra(Intent.EXTRA_TEXT, serverUrl)
+                                                    type = "text/plain"
+                                                }
+                                            val shareIntent = Intent.createChooser(sendIntent, null)
+                                            shareIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                            context.startActivity(shareIntent)
+                                            AppState.addLog(context.getString(R.string.log_url_shared))
+                                        },
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Share,
+                                            contentDescription = stringResource(R.string.share_link_button),
+                                            tint = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
                                 }
                             }
                         }
