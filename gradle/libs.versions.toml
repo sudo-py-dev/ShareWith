@@ -11,6 +11,7 @@ kotlin = "2.5.0"
 json = "20260522"
 
 [libraries]
+ktor-server-test-host = { module = "io.ktor:ktor-server-test-host-jvm", version.ref = "ktor" }
 junit-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junit-jupiter-engine" }
 kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5", version.ref = "kotlin" }
 json = { module = "org.json:json", version.ref = "json" }

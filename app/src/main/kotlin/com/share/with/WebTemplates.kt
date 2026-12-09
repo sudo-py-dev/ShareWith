@@ -13,14 +13,19 @@ object WebTemplates {
     private var loaded = false
 
     fun loadTemplates(context: Context) {
+        loadTemplates { name -> context.assets.open(name).bufferedReader().use { it.readText() } }
+    }
+
+    /** Loads the page templates through [read], which returns the text of an asset by file name. */
+    fun loadTemplates(read: (String) -> String) {
         if (loaded) return
         try {
-            styleCss = context.assets.open("style.css").bufferedReader().use { it.readText() }
-            loginHtml = context.assets.open("login.html").bufferedReader().use { it.readText() }
-            waitingHtml = context.assets.open("waiting.html").bufferedReader().use { it.readText() }
-            rejectedHtml = context.assets.open("rejected.html").bufferedReader().use { it.readText() }
-            sprite = context.assets.open("sprite.html").bufferedReader().use { it.readText() }
-            filesHtml = context.assets.open("files.html").bufferedReader().use { it.readText() }
+            styleCss = read("style.css")
+            loginHtml = read("login.html")
+            waitingHtml = read("waiting.html")
+            rejectedHtml = read("rejected.html")
+            sprite = read("sprite.html")
+            filesHtml = read("files.html")
             loaded = true
         } catch (e: Exception) {
             e.printStackTrace()
@@ -53,6 +58,25 @@ object WebTemplates {
 
     fun isRtl(lang: String): Boolean = lang == "he" || lang == "ar"
 
+    /** Text lookup for the served pages, in the language chosen for one request. */
+    interface WebStrings {
+        val language: String
+
+        fun get(
+            id: Int,
+            vararg args: Any,
+        ): String
+    }
+
+    class ContextStrings(private val context: Context) : WebStrings {
+        override val language: String = context.resources.configuration.locales[0].language.let { if (it == "iw") "he" else it }
+
+        override fun get(
+            id: Int,
+            vararg args: Any,
+        ): String = context.getString(id, *args)
+    }
+
     /** Context whose resources follow the web client's language. */
     fun localize(
         context: Context,
@@ -64,52 +88,52 @@ object WebTemplates {
         return context.createConfigurationContext(config)
     }
 
-    private fun getDirectionHtml(context: Context): String {
-        val lang = context.resources.configuration.locales[0].language.let { if (it == "iw") "he" else it }
+    private fun getDirectionHtml(strings: WebStrings): String {
+        val lang = strings.language
         val dir = if (isRtl(lang)) "rtl" else "ltr"
         return "lang=\"${escapeHtml(lang)}\" dir=\"$dir\""
     }
 
     fun loginPage(
-        context: Context,
+        strings: WebStrings,
         error: String?,
         csrfToken: String,
     ): String {
         val errorHtml = if (error != null) "<div class=\"error-box\">${escapeHtml(error)}</div>" else ""
         return loginHtml
-            .replace("{dir}", getDirectionHtml(context))
-            .replace("{title}", escapeHtml(context.getString(R.string.web_login_title)))
-            .replace("{appName}", escapeHtml(context.getString(R.string.app_name)))
-            .replace("{subtitle}", escapeHtml(context.getString(R.string.web_login_title)))
+            .replace("{dir}", getDirectionHtml(strings))
+            .replace("{title}", escapeHtml(strings.get(R.string.web_login_title)))
+            .replace("{appName}", escapeHtml(strings.get(R.string.app_name)))
+            .replace("{subtitle}", escapeHtml(strings.get(R.string.web_login_title)))
             .replace("{errorHtml}", errorHtml)
-            .replace("{label}", escapeHtml(context.getString(R.string.password_label)))
-            .replace("{placeholder}", escapeHtml(context.getString(R.string.web_login_password_placeholder)))
-            .replace("{button}", escapeHtml(context.getString(R.string.web_login_button)))
+            .replace("{label}", escapeHtml(strings.get(R.string.password_label)))
+            .replace("{placeholder}", escapeHtml(strings.get(R.string.web_login_password_placeholder)))
+            .replace("{button}", escapeHtml(strings.get(R.string.web_login_button)))
             .replace("{csrfToken}", escapeHtml(csrfToken))
             .replace("{sprite}", sprite)
-            .replace("{toggleLabel}", escapeHtml(context.getString(R.string.cd_toggle_password)))
+            .replace("{toggleLabel}", escapeHtml(strings.get(R.string.cd_toggle_password)))
     }
 
     fun waitingPage(
-        context: Context,
+        strings: WebStrings,
         token: String,
     ): String {
         return waitingHtml
-            .replace("{dir}", getDirectionHtml(context))
-            .replace("{title}", escapeHtml(context.getString(R.string.web_waiting_approval_title)))
-            .replace("{message}", escapeHtml(context.getString(R.string.web_waiting_approval_message)))
-            .replace("{approvedTitle}", escapeHtml(context.getString(R.string.web_approved_title)))
-            .replace("{approvedMessage}", escapeHtml(context.getString(R.string.web_approved_message)))
-            .replace("{rejectedTitle}", escapeHtml(context.getString(R.string.web_rejected_title)))
-            .replace("{rejectedMessage}", escapeHtml(context.getString(R.string.web_rejected_message)))
+            .replace("{dir}", getDirectionHtml(strings))
+            .replace("{title}", escapeHtml(strings.get(R.string.web_waiting_approval_title)))
+            .replace("{message}", escapeHtml(strings.get(R.string.web_waiting_approval_message)))
+            .replace("{approvedTitle}", escapeHtml(strings.get(R.string.web_approved_title)))
+            .replace("{approvedMessage}", escapeHtml(strings.get(R.string.web_approved_message)))
+            .replace("{rejectedTitle}", escapeHtml(strings.get(R.string.web_rejected_title)))
+            .replace("{rejectedMessage}", escapeHtml(strings.get(R.string.web_rejected_message)))
             .replace("{token}", escapeHtml(token))
     }
 
-    fun rejectedPage(context: Context): String {
+    fun rejectedPage(strings: WebStrings): String {
         return rejectedHtml
-            .replace("{dir}", getDirectionHtml(context))
-            .replace("{title}", escapeHtml(context.getString(R.string.web_rejected_title)))
-            .replace("{message}", escapeHtml(context.getString(R.string.web_rejected_message)))
+            .replace("{dir}", getDirectionHtml(strings))
+            .replace("{title}", escapeHtml(strings.get(R.string.web_rejected_title)))
+            .replace("{message}", escapeHtml(strings.get(R.string.web_rejected_message)))
     }
 
     data class WebFileEntry(
@@ -122,25 +146,25 @@ object WebTemplates {
     )
 
     fun fileListPage(
-        context: Context,
+        strings: WebStrings,
         files: List<WebFileEntry>,
         breadcrumbs: List<Pair<String, String>>,
         query: String? = null,
     ): String {
-        val emptyListLabel = context.getString(R.string.web_file_list_empty)
-        val directoryLabel = context.getString(R.string.web_directory_label)
-        val fileLabel = context.getString(R.string.web_file_label)
-        val downloadFolderNote = context.getString(R.string.web_download_folder_note)
-        val sizeLabel = context.getString(R.string.web_size_label)
-        val downloadButtonLabel = context.getString(R.string.web_download_button)
-        val previewButtonLabel = context.getString(R.string.web_preview_button)
-        val openButtonLabel = context.getString(R.string.web_open_button)
-        val headerName = context.getString(R.string.web_header_name)
-        val headerActions = context.getString(R.string.web_header_actions)
-        val upLabel = context.getString(R.string.web_up_button)
-        val zipLabel = context.getString(R.string.web_zip_button)
-        val searchPlaceholder = context.getString(R.string.web_search_placeholder)
-        val emptySearchText = context.getString(R.string.web_empty_search_results)
+        val emptyListLabel = strings.get(R.string.web_file_list_empty)
+        val directoryLabel = strings.get(R.string.web_directory_label)
+        val fileLabel = strings.get(R.string.web_file_label)
+        val downloadFolderNote = strings.get(R.string.web_download_folder_note)
+        val sizeLabel = strings.get(R.string.web_size_label)
+        val downloadButtonLabel = strings.get(R.string.web_download_button)
+        val previewButtonLabel = strings.get(R.string.web_preview_button)
+        val openButtonLabel = strings.get(R.string.web_open_button)
+        val headerName = strings.get(R.string.web_header_name)
+        val headerActions = strings.get(R.string.web_header_actions)
+        val upLabel = strings.get(R.string.web_up_button)
+        val zipLabel = strings.get(R.string.web_zip_button)
+        val searchPlaceholder = strings.get(R.string.web_search_placeholder)
+        val emptySearchText = strings.get(R.string.web_empty_search_results)
 
         val itemsHtml = StringBuilder()
         if (files.isEmpty()) {
@@ -221,12 +245,12 @@ object WebTemplates {
             }
 
         return filesHtml
-            .replace("{dir}", getDirectionHtml(context))
+            .replace("{dir}", getDirectionHtml(strings))
             .replace("{sprite}", sprite)
-            .replace("{closeLabel}", escapeHtml(context.getString(R.string.close_button)))
-            .replace("{pathLabel}", escapeHtml(context.getString(R.string.web_path_label)))
-            .replace("{title}", escapeHtml(context.getString(R.string.web_file_list_title)))
-            .replace("{appName}", escapeHtml(context.getString(R.string.app_name)))
+            .replace("{closeLabel}", escapeHtml(strings.get(R.string.close_button)))
+            .replace("{pathLabel}", escapeHtml(strings.get(R.string.web_path_label)))
+            .replace("{title}", escapeHtml(strings.get(R.string.web_file_list_title)))
+            .replace("{appName}", escapeHtml(strings.get(R.string.app_name)))
             .replace("{upHtml}", upHtml)
             .replace("{breadcrumbsHtml}", breadcrumbsHtml)
             .replace("{searchBarHtml}", searchBarHtml)
@@ -235,8 +259,8 @@ object WebTemplates {
             .replace("{headerSize}", escapeHtml(sizeLabel))
             .replace("{headerActions}", escapeHtml(headerActions))
             .replace("{emptySearchText}", jsLiteral(emptySearchText))
-            .replace("{loadingLabel}", jsLiteral(context.getString(R.string.web_loading)))
-            .replace("{loadErrorLabel}", jsLiteral(context.getString(R.string.web_load_error)))
+            .replace("{loadingLabel}", jsLiteral(strings.get(R.string.web_loading)))
+            .replace("{loadErrorLabel}", jsLiteral(strings.get(R.string.web_load_error)))
     }
 
     private val previewable = setOf("jpg", "jpeg", "png", "gif", "webp", "svg", "txt", "md", "json", "xml", "html", "js", "ts", "kt", "css", "log")
