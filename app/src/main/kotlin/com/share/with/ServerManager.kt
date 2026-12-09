@@ -633,7 +633,7 @@ object ServerManager {
         notificationManager.notify(2002, notification)
     }
 
-    private fun resolveSafePath(
+    internal fun resolveSafePath(
         rootFile: File,
         subPath: String?,
         ip: String,
