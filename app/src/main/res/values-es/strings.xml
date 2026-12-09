@@ -159,4 +159,6 @@
     <!-- Description -->
     <string name="description_label">Descripción</string>
     <string name="description_text">Una aplicación de intercambio de archivos en red local de alto rendimiento, segura y fácil de usar.</string>
+    <string name="about_source_code">Código fuente en GitHub</string>
+    <string name="about_report_issue">Informar de un problema</string>
 </resources>

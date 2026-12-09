@@ -159,4 +159,6 @@
     <!-- Description -->
     <string name="description_label">תיאור</string>
     <string name="description_text">אפליקציה לשיתוף קבצים ברשת מקומית - מאובטחת, ידידותית ובעלת ביצועים גבוהים.</string>
+    <string name="about_source_code">קוד המקור ב-GitHub</string>
+    <string name="about_report_issue">דיווח על בעיה</string>
 </resources>

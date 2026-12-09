@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -168,22 +167,16 @@ fun AppUI() {
                                 onClick = { currentTab = "Share" },
                             )
                             NavigationBarItem(
-                                icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                                label = { Text(stringResource(R.string.tab_settings)) },
-                                selected = currentTab == "Settings",
-                                onClick = { currentTab = "Settings" },
-                            )
-                            NavigationBarItem(
                                 icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
                                 label = { Text(stringResource(R.string.tab_logs)) },
                                 selected = currentTab == "Logs",
                                 onClick = { currentTab = "Logs" },
                             )
                             NavigationBarItem(
-                                icon = { Icon(Icons.Default.Info, contentDescription = null) },
-                                label = { Text(stringResource(R.string.tab_about)) },
-                                selected = currentTab == "About",
-                                onClick = { currentTab = "About" },
+                                icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                                label = { Text(stringResource(R.string.tab_settings)) },
+                                selected = currentTab == "Settings",
+                                onClick = { currentTab = "Settings" },
                             )
                         }
                     },
@@ -216,7 +209,6 @@ fun AppUI() {
                                         onSelectCertificate = { certPickerLauncher.launch(arrayOf("application/x-pkcs12")) },
                                     )
                                 "Logs" -> LogsTab()
-                                "About" -> com.share.with.ui.tabs.AboutTab()
                             }
                         }
                     }

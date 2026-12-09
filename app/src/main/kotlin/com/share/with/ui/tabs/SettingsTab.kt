@@ -222,6 +222,7 @@ private fun Reveal(
 @Composable
 fun SettingsTab(onSelectCertificate: () -> Unit) {
     val coroutineScope = rememberCoroutineScope()
+    val appVersion = rememberAppVersion()
     var portError by remember { mutableStateOf<String?>(null) }
     var httpsPortError by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
@@ -465,6 +466,8 @@ fun SettingsTab(onSelectCertificate: () -> Unit) {
                 }
             }
         }
+
+        aboutItems(appVersion)
     }
 }
 
