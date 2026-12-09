@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.AppShapes.pill
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
@@ -34,6 +33,7 @@ import com.share.with.R
 import com.share.with.Size
 import com.share.with.Spacing
 import com.share.with.Status
+import com.share.with.ui.components.AppCard
 
 @Composable
 fun AboutTab() {
@@ -55,11 +55,8 @@ fun AboutTab() {
     ) {
         // App Info Card
         item {
-            Card(
+            AppCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = AppShapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = Elevation.card),
             ) {
                 Column(
                     modifier = Modifier.padding(Spacing.lg),
@@ -159,11 +156,8 @@ fun AboutTab() {
 
         // Open Source Libraries Card
         item {
-            Card(
+            AppCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = AppShapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = Elevation.card),
             ) {
                 Column(
                     modifier = Modifier.padding(Spacing.lg),

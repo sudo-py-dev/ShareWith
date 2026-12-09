@@ -42,8 +42,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,6 +69,7 @@ import com.share.with.Spacing
 import com.share.with.Status
 import com.share.with.Stroke
 import com.share.with.ui.components.ActiveSessionRow
+import com.share.with.ui.components.AppCard
 import com.share.with.ui.components.BlockedIpRow
 import com.share.with.ui.components.PendingApprovalRow
 import com.share.with.ui.components.SharedFileRow
@@ -258,11 +261,8 @@ fun ShareTab(
         // QR Code Card
         if (AppState.serverRunning && serverUrl != null) {
             item {
-                Card(
+                AppCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = AppShapes.large,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    elevation = CardDefaults.cardElevation(defaultElevation = Elevation.card),
                 ) {
                     Column(
                         modifier =
@@ -308,11 +308,8 @@ fun ShareTab(
 
         // Shared File List Card
         item {
-            Card(
+            AppCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = AppShapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = Elevation.card),
             ) {
                 Column(modifier = Modifier.padding(Spacing.lg)) {
                     Row(
@@ -419,11 +416,8 @@ fun ShareTab(
 
         // Clients List Card
         item {
-            Card(
+            AppCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = AppShapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = Elevation.card),
             ) {
                 Column(modifier = Modifier.padding(Spacing.lg)) {
                     Text(

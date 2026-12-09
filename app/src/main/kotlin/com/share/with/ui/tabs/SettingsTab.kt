@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.AppShapes.pill
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryAlert
@@ -77,13 +76,13 @@ import com.share.with.SecurityMode
 import com.share.with.Size
 import com.share.with.Spacing
 import com.share.with.Status
+import com.share.with.ui.components.AppCard
+import com.share.with.ui.components.SectionHeader
 import com.share.with.ui.utils.isPortAvailable
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-private val SectionShape = AppShapes.large
+import java.util.Locale
 
 @Composable
 private fun SettingsSection(
@@ -91,30 +90,12 @@ private fun SettingsSection(
     title: String,
     content: @Composable () -> Unit,
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth().animateContentSize(),
-        shape = SectionShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = Elevation.card),
-    ) {
+    AppCard(modifier = Modifier.animateContentSize()) {
         Column(
-            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+            modifier = Modifier.padding(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                Box(
-                    modifier = Modifier.size(Size.control).background(MaterialTheme.colorScheme.primaryContainer, AppShapes.pill),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(Size.iconSmall),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                }
-                Text(text = title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
-            }
+            SectionHeader(icon, title)
             content()
         }
     }
@@ -298,6 +279,37 @@ fun SettingsTab(onSelectCertificate: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
         item {
+            SettingsSection(Icons.Default.Palette, stringResource(R.string.appearance_interface_header)) {
+                DropdownField(
+                    label = stringResource(R.string.theme_label),
+                    options =
+                        listOf(
+                            "System" to stringResource(R.string.theme_system),
+                            "Light" to stringResource(R.string.theme_light),
+                            "Dark" to stringResource(R.string.theme_dark),
+                        ),
+                    selected = AppState.selectedTheme,
+                ) { AppState.updateTheme(it) }
+                DropdownField(
+                    label = stringResource(R.string.language_label),
+                    options =
+                        listOf(
+                            "en" to stringResource(R.string.language_en),
+                            "he" to stringResource(R.string.language_he),
+                            "fr" to stringResource(R.string.language_fr),
+                            "ru" to stringResource(R.string.language_ru),
+                            "es" to stringResource(R.string.language_es),
+                            "ar" to stringResource(R.string.language_ar),
+                        ),
+                    selected = AppState.selectedLanguage,
+                ) { code ->
+                    AppState.updateLanguage(code)
+                    Locale.setDefault(Locale.forLanguageTag(code))
+                }
+            }
+        }
+
+        item {
             AnimatedVisibility(
                 visible = showBatteryWarning,
                 enter = fadeIn() + expandVertically(),
@@ -305,7 +317,7 @@ fun SettingsTab(onSelectCertificate: () -> Unit) {
             ) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = SectionShape,
+                    shape = AppShapes.large,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
                 ) {
                     Box(modifier = Modifier.fillMaxWidth()) {
@@ -450,37 +462,6 @@ fun SettingsTab(onSelectCertificate: () -> Unit) {
                         placeholder = stringResource(R.string.https_password_placeholder),
                         enabled = !AppState.serverRunning,
                     ) { AppState.updateKeystorePassword(it) }
-                }
-            }
-        }
-
-        item {
-            SettingsSection(Icons.Default.Palette, stringResource(R.string.appearance_interface_header)) {
-                DropdownField(
-                    label = stringResource(R.string.theme_label),
-                    options =
-                        listOf(
-                            "System" to stringResource(R.string.theme_system),
-                            "Light" to stringResource(R.string.theme_light),
-                            "Dark" to stringResource(R.string.theme_dark),
-                        ),
-                    selected = AppState.selectedTheme,
-                ) { AppState.updateTheme(it) }
-                DropdownField(
-                    label = stringResource(R.string.language_label),
-                    options =
-                        listOf(
-                            "en" to stringResource(R.string.language_en),
-                            "he" to stringResource(R.string.language_he),
-                            "fr" to stringResource(R.string.language_fr),
-                            "ru" to stringResource(R.string.language_ru),
-                            "es" to stringResource(R.string.language_es),
-                            "ar" to stringResource(R.string.language_ar),
-                        ),
-                    selected = AppState.selectedLanguage,
-                ) { code ->
-                    AppState.updateLanguage(code)
-                    Locale.setDefault(Locale.forLanguageTag(code))
                 }
             }
         }
