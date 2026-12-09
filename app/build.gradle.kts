@@ -69,6 +69,8 @@ android {
             excludes += "META-INF/INDEX.LIST"
             pickFirsts += "META-INF/io.netty.versions.properties"
             pickFirsts += "META-INF/license/**"
+            excludes += "META-INF/native-image/**"
+            excludes += "META-INF/native/**"
         }
     }
 
