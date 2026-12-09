@@ -45,7 +45,7 @@ fun ClientConnectionRow(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         color = backgroundColor,
         tonalElevation = 1.dp,
     ) {
