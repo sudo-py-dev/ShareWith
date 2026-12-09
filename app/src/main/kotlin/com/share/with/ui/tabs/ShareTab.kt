@@ -19,10 +19,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -97,6 +99,17 @@ fun ShareTab(
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                             )
+                            val statusDotColor by animateColorAsState(
+                                targetValue =
+                                    if (AppState.serverStopping || AppState.serverStarting) {
+                                        Color(0xFFF59E0B)
+                                    } else if (AppState.serverRunning) {
+                                        Color(0xFF10B981)
+                                    } else {
+                                        Color(0xFFEF4444)
+                                    },
+                                label = "statusDot",
+                            )
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.padding(top = 4.dp),
@@ -106,15 +119,7 @@ fun ShareTab(
                                         Modifier
                                             .size(8.dp)
                                             .clip(RoundedCornerShape(50))
-                                            .background(
-                                                if (AppState.serverStopping || AppState.serverStarting) {
-                                                    Color(0xFFF59E0B)
-                                                } else if (AppState.serverRunning) {
-                                                    Color(0xFF10B981)
-                                                } else {
-                                                    Color(0xFFEF4444)
-                                                },
-                                            ),
+                                            .background(statusDotColor),
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
@@ -341,15 +346,24 @@ fun ShareTab(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .height(100.dp),
+                                    .height(120.dp),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(
-                                text = stringResource(R.string.empty_shared_list),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                                textAlign = TextAlign.Center,
-                            )
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(
+                                    imageVector = Icons.Default.FolderOpen,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(32.dp),
+                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = stringResource(R.string.empty_shared_list),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
                         }
                     } else {
                         Column(
