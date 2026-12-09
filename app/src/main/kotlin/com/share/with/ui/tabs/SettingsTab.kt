@@ -633,7 +633,7 @@ private fun openBatteryOptimizationSettings(context: Context) {
             context.startActivity(intent)
             opened = true
         } catch (e: Exception) {
-            AppState.addLog("Xiaomi battery saver intent failed, trying App Info: ${e.message}")
+            AppState.addLog("Battery saver screen not available on this device, opening app info instead")
         }
 
         // 2. Try App Details / Info settings
