@@ -158,7 +158,7 @@ object ServerManager {
                                 call.respondText(WebTemplates.getStyleCss(), ContentType.Text.CSS)
                             }
                             get("/") {
-                                val ctx = appContext
+                                val ctx = appContext?.let { WebTemplates.localize(it, call.request.headers["Accept-Language"]) }
                                 if (ctx == null) {
                                     call.respond(HttpStatusCode.InternalServerError, "Server Context is unavailable")
                                     return@get
@@ -222,13 +222,13 @@ object ServerManager {
                                     } else {
                                         val sharedItem = AppState.sharedItems.find { it.id == idStr }
                                         if (sharedItem == null || !sharedItem.isDirectory) {
-                                            call.respond(HttpStatusCode.NotFound, "Shared directory not found")
+                                            call.respond(HttpStatusCode.NotFound, ctx.getString(R.string.err_dir_not_found))
                                             return@get
                                         }
 
                                         val rootFile = File(sharedItem.uriString)
                                         if (!rootFile.exists() || !rootFile.isDirectory) {
-                                            call.respond(HttpStatusCode.NotFound, "Shared directory does not exist")
+                                            call.respond(HttpStatusCode.NotFound, ctx.getString(R.string.err_dir_not_found))
                                             return@get
                                         }
 
@@ -240,7 +240,7 @@ object ServerManager {
                                             return@get
                                         }
                                         if (!targetDir.exists() || !targetDir.isDirectory) {
-                                            call.respond(HttpStatusCode.NotFound, "Shared directory does not exist")
+                                            call.respond(HttpStatusCode.NotFound, ctx.getString(R.string.err_dir_not_found))
                                             return@get
                                         }
 
@@ -326,7 +326,7 @@ object ServerManager {
                             }
 
                             post("/login") {
-                                val ctx = appContext
+                                val ctx = appContext?.let { WebTemplates.localize(it, call.request.headers["Accept-Language"]) }
                                 if (ctx == null) {
                                     call.respond(HttpStatusCode.InternalServerError, "Server Context is unavailable")
                                     return@post
@@ -350,7 +350,7 @@ object ServerManager {
 
                                 if (csrfIn == null || csrfIn != csrfTokens[ip]) {
                                     AppState.addLog("Security alert! CSRF mismatch from $ip")
-                                    call.respond(HttpStatusCode.Forbidden, "Invalid request session")
+                                    call.respond(HttpStatusCode.Forbidden, ctx.getString(R.string.err_invalid_session))
                                     return@post
                                 }
                                 csrfTokens.remove(ip)
@@ -422,7 +422,7 @@ object ServerManager {
 
                             get("/download") {
                                 val ip = call.request.local.remoteHost
-                                val ctx = appContext
+                                val ctx = appContext?.let { WebTemplates.localize(it, call.request.headers["Accept-Language"]) }
                                 if (ctx == null) {
                                     call.respond(HttpStatusCode.InternalServerError, "Service Context is unavailable")
                                     return@get
@@ -443,13 +443,13 @@ object ServerManager {
 
                                 val sharedItem = AppState.sharedItems.find { it.id == idStr }
                                 if (sharedItem == null) {
-                                    call.respond(HttpStatusCode.NotFound, "Shared file not found")
+                                    call.respond(HttpStatusCode.NotFound, ctx.getString(R.string.err_file_not_found))
                                     return@get
                                 }
 
                                 val rootFile = File(sharedItem.uriString)
                                 if (!rootFile.exists()) {
-                                    call.respond(HttpStatusCode.NotFound, "Shared item does not exist")
+                                    call.respond(HttpStatusCode.NotFound, ctx.getString(R.string.err_file_not_found))
                                     return@get
                                 }
 
@@ -460,7 +460,7 @@ object ServerManager {
                                 }
 
                                 if (!targetFile.exists()) {
-                                    call.respond(HttpStatusCode.NotFound, "File does not exist")
+                                    call.respond(HttpStatusCode.NotFound, ctx.getString(R.string.err_file_not_found))
                                     return@get
                                 }
 

@@ -161,4 +161,15 @@
     <string name="description_text">Высокопроизводительное, безопасное и удобное приложение для обмена файлами в локальной сети.</string>
     <string name="about_source_code">Исходный код на GitHub</string>
     <string name="about_report_issue">Сообщить о проблеме</string>
+    <string name="web_loading">Загрузка...</string>
+    <string name="web_load_error">Ошибка загрузки файла</string>
+    <string name="web_zip_button">ZIP</string>
+    <string name="err_dir_not_found">Общая папка не найдена</string>
+    <string name="err_file_not_found">Общий файл не найден</string>
+    <string name="err_invalid_session">Недействительный сеанс запроса</string>
+    <string name="cd_folder">Папка</string>
+    <string name="cd_file">Файл</string>
+    <string name="cd_toggle_password">Показать/скрыть пароль</string>
+    <string name="cd_dismiss_warning">Закрыть предупреждение</string>
+    <string name="version_unknown">Неизвестно</string>
 </resources>

@@ -59,7 +59,7 @@
             const content = document.getElementById('previewContent');
             
             title.textContent = name;
-            content.innerHTML = '<div class="preview-loading">Loading...</div>';
+            content.innerHTML = '<div class="preview-loading">{loadingLabel}</div>';
             modal.style.display = 'flex';
 
             if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext)) {
@@ -77,7 +77,7 @@
                     .catch(err => {
                         const box = document.createElement('div');
                         box.className = 'error-box';
-                        box.textContent = 'Error loading file: ' + err;
+                        box.textContent = '{loadErrorLabel}: ' + err;
                         content.replaceChildren(box);
                     });
             }

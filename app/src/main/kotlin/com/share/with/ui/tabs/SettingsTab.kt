@@ -199,7 +199,7 @@ private fun PasswordField(
             IconButton(onClick = { visible = !visible }) {
                 Icon(
                     imageVector = if (visible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                    contentDescription = "Toggle password visibility",
+                    contentDescription = stringResource(R.string.cd_toggle_password),
                 )
             }
         },
@@ -369,7 +369,7 @@ fun SettingsTab(onSelectCertificate: () -> Unit) {
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "Dismiss warning",
+                                contentDescription = stringResource(R.string.cd_dismiss_warning),
                                 tint = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f),
                             )
                         }

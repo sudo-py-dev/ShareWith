@@ -161,4 +161,15 @@
     <string name="description_text">Une application de partage de fichiers sur réseau local haute performance, sécurisée et conviviale.</string>
     <string name="about_source_code">Code source sur GitHub</string>
     <string name="about_report_issue">Signaler un problème</string>
+    <string name="web_loading">Chargement...</string>
+    <string name="web_load_error">Erreur de chargement du fichier</string>
+    <string name="web_zip_button">ZIP</string>
+    <string name="err_dir_not_found">Dossier partagé introuvable</string>
+    <string name="err_file_not_found">Fichier partagé introuvable</string>
+    <string name="err_invalid_session">Session de requête invalide</string>
+    <string name="cd_folder">Dossier</string>
+    <string name="cd_file">Fichier</string>
+    <string name="cd_toggle_password">Afficher/masquer le mot de passe</string>
+    <string name="cd_dismiss_warning">Fermer l\'avertissement</string>
+    <string name="version_unknown">Inconnu</string>
 </resources>

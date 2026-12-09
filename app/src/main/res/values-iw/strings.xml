@@ -161,4 +161,15 @@
     <string name="description_text">אפליקציה לשיתוף קבצים ברשת מקומית - מאובטחת, ידידותית ובעלת ביצועים גבוהים.</string>
     <string name="about_source_code">קוד המקור ב-GitHub</string>
     <string name="about_report_issue">דיווח על בעיה</string>
+    <string name="web_loading">טוען...</string>
+    <string name="web_load_error">שגיאה בטעינת הקובץ</string>
+    <string name="web_zip_button">ZIP</string>
+    <string name="err_dir_not_found">התיקייה המשותפת לא נמצאה</string>
+    <string name="err_file_not_found">הקובץ המשותף לא נמצא</string>
+    <string name="err_invalid_session">הפעלת הבקשה אינה תקפה</string>
+    <string name="cd_folder">תיקייה</string>
+    <string name="cd_file">קובץ</string>
+    <string name="cd_toggle_password">הצג/הסתר סיסמה</string>
+    <string name="cd_dismiss_warning">סגור אזהרה</string>
+    <string name="version_unknown">לא ידוע</string>
 </resources>
