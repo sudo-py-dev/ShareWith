@@ -2,6 +2,7 @@ package com.share.with
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -31,6 +32,12 @@ private val DarkColorScheme =
         surfaceVariant = Color(0xFF3C4043),
         onSurfaceVariant = Color(0xFFBDC1C6),
         outline = Color(0xFF5F6368),
+        outlineVariant = Color(0xFF3C4043),
+        surfaceContainerLowest = Color(0xFF202124),
+        surfaceContainerLow = Color(0xFF292A2D),
+        surfaceContainer = Color(0xFF303134),
+        surfaceContainerHigh = Color(0xFF3C4043),
+        surfaceContainerHighest = Color(0xFF45474A),
         error = Color(0xFFF28B82),
         onError = Color(0xFF601410),
         errorContainer = Color(0xFF8C1D18),
@@ -56,6 +63,12 @@ private val LightColorScheme =
         surfaceVariant = Color(0xFFF1F3F4),
         onSurfaceVariant = Color(0xFF5F6368),
         outline = Color(0xFFDADCE0),
+        outlineVariant = Color(0xFFE8EAED),
+        surfaceContainerLowest = Color(0xFFFFFFFF),
+        surfaceContainerLow = Color(0xFFF8F9FA),
+        surfaceContainer = Color(0xFFF1F3F4),
+        surfaceContainerHigh = Color(0xFFE8EAED),
+        surfaceContainerHighest = Color(0xFFDADCE0),
         error = Color(0xFFD93025),
         onError = Color(0xFFFFFFFF),
         errorContainer = Color(0xFFFAD2CF),
@@ -98,6 +111,15 @@ private val AppTypography =
             ),
     )
 
+private val AppMaterialShapes =
+    Shapes(
+        extraSmall = AppShapes.small,
+        small = AppShapes.small,
+        medium = AppShapes.medium,
+        large = AppShapes.large,
+        extraLarge = AppShapes.large,
+    )
+
 @Composable
 fun ShareWithTheme(
     themeMode: String = AppState.selectedTheme,
@@ -115,6 +137,7 @@ fun ShareWithTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = AppTypography,
+        shapes = AppMaterialShapes,
         content = content,
     )
 }

@@ -59,6 +59,8 @@ object Motion {
     const val ENTER_MS = 220
     const val DELAY_MS = 90
     const val EXIT_MS = 90
+    const val PRESS_MS = 100
+    const val PRESS_SCALE = 0.9f
 }
 
 object FontSizes {

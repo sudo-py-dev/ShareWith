@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -56,7 +55,7 @@ fun SharedFileRow(
             Icon(
                 imageVector = icon,
                 contentDescription = if (isDir) "Folder" else "File",
-                tint = if (isDir) Status.warning else MaterialTheme.colorScheme.primary,
+                tint = if (isDir) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(Size.iconMedium),
             )
             Spacer(modifier = Modifier.width(Spacing.lg))
@@ -76,14 +75,14 @@ fun SharedFileRow(
                 )
             }
             Row {
-                IconButton(onClick = onShare) {
+                AppIconButton(onClick = onShare) {
                     Icon(
                         imageVector = Icons.Default.Share,
                         contentDescription = stringResource(R.string.share_link_button),
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 }
-                IconButton(onClick = onRemove) {
+                AppIconButton(onClick = onRemove) {
                     Icon(
                         imageVector = Icons.Default.Delete,
                         contentDescription = stringResource(R.string.remove_button),

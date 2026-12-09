@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -100,7 +99,7 @@ fun PendingApprovalRow(pending: PendingConnection) {
         subtitle = pending.userAgent,
         backgroundColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
     ) {
-        IconButton(
+        AppIconButton(
             onClick = {
                 AppState.approvePending(pending.token)
                 AppState.addLog("Host APPROVED access to client IP: ${pending.ipAddress}")
@@ -118,7 +117,7 @@ fun PendingApprovalRow(pending: PendingConnection) {
                 modifier = Modifier.size(Size.iconSmall),
             )
         }
-        IconButton(
+        AppIconButton(
             onClick = {
                 ServerManager.rejectPending(pending.token)
                 AppState.addLog("Host REJECTED access to client IP: ${pending.ipAddress}")
