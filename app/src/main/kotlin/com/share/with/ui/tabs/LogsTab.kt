@@ -1,51 +1,53 @@
 package com.share.with.ui.tabs
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import com.share.with.AppShapes
+import androidx.compose.ui.unit.LayoutDirection
 import com.share.with.AppState
-import com.share.with.Elevation
 import com.share.with.FontSizes
 import com.share.with.R
 import com.share.with.Size
 import com.share.with.Spacing
 import com.share.with.Status
+import com.share.with.ui.components.AppCard
+
+private val TimestampRegex = Regex("""^\[(\d{2}:\d{2}:\d{2})] (.*)$""")
 
 @Composable
 fun LogsTab() {
     val logs by AppState.logsFlow.collectAsState()
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(Spacing.lg),
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -53,62 +55,76 @@ fun LogsTab() {
         ) {
             Text(
                 text = stringResource(R.string.logs_header),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                modifier = Modifier.weight(1f),
             )
-            FilledTonalButton(onClick = { AppState.clearLogs() }) {
+            FilledTonalButton(onClick = { AppState.clearLogs() }, enabled = logs.isNotEmpty()) {
                 Icon(Icons.Default.DeleteSweep, contentDescription = null, modifier = Modifier.size(Size.iconSmall))
                 Spacer(modifier = Modifier.width(Spacing.sm))
                 Text(stringResource(R.string.clear_logs_button))
             }
         }
 
-        Spacer(modifier = Modifier.height(Spacing.lg))
-
-        Card(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-            shape = AppShapes.large,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = Elevation.card),
-        ) {
+        AppCard(modifier = Modifier.weight(1f)) {
             if (logs.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(Spacing.xl),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.md, Alignment.CenterVertically),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Description,
+                        contentDescription = null,
+                        modifier = Modifier.size(Size.iconLarge),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     Text(
                         text = stringResource(R.string.empty_logs),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             } else {
-                LazyColumn(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .padding(Spacing.lg),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
-                ) {
-                    items(logs) { log ->
-                        Text(
-                            text = log,
-                            style =
-                                TextStyle(
-                                    fontFamily = FontFamily.Monospace,
-                                    fontSize = FontSizes.small,
-                                    color =
-                                        if (log.contains("alert", ignoreCase = true) || log.contains("failed", ignoreCase = true) || log.contains("Error", ignoreCase = true)) {
-                                            MaterialTheme.colorScheme.error
-                                        } else if (log.contains("APPROVED")) {
-                                            Status.success
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
-                                        },
-                                ),
-                        )
+                // Log lines are English text with timestamps, so always lay them out left to right.
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(Spacing.lg),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    ) {
+                        items(logs) { log -> LogLine(log) }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun LogLine(log: String) {
+    val match = TimestampRegex.matchEntire(log)
+    val message = match?.groupValues?.get(2) ?: log
+    val time = match?.groupValues?.get(1)
+    val messageColor =
+        when {
+            log.contains("alert", ignoreCase = true) || log.contains("failed", ignoreCase = true) ||
+                log.contains("error", ignoreCase = true) -> MaterialTheme.colorScheme.error
+            log.contains("APPROVED") -> Status.success
+            else -> MaterialTheme.colorScheme.onSurface
+        }
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        if (time != null) {
+            Text(
+                text = time,
+                style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = FontSizes.small),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            text = message,
+            style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = FontSizes.small),
+            color = messageColor,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
