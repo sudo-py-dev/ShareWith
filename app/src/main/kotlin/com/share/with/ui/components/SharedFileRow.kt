@@ -25,9 +25,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import com.share.with.AppShapes
 import com.share.with.R
 import com.share.with.SharedItem
+import com.share.with.Size
+import com.share.with.Spacing
+import com.share.with.Status
 
 @Composable
 fun SharedFileRow(
@@ -40,23 +43,23 @@ fun SharedFileRow(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = AppShapes.medium,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
     ) {
         Row(
             modifier =
                 Modifier
-                    .padding(12.dp)
+                    .padding(Spacing.md)
                     .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = if (isDir) "Folder" else "File",
-                tint = if (isDir) Color(0xFFF9AB00) else Color(0xFF1A73E8),
-                modifier = Modifier.size(28.dp),
+                tint = if (isDir) Status.warning else MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(Size.iconMedium),
             )
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(Spacing.lg))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.name,

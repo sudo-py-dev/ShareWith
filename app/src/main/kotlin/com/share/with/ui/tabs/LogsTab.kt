@@ -32,10 +32,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.share.with.AppShapes
 import com.share.with.AppState
+import com.share.with.Elevation
+import com.share.with.FontSizes
 import com.share.with.R
+import com.share.with.Size
+import com.share.with.Spacing
+import com.share.with.Status
 
 @Composable
 fun LogsTab() {
@@ -52,22 +56,22 @@ fun LogsTab() {
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
             )
             FilledTonalButton(onClick = { AppState.clearLogs() }) {
-                Icon(Icons.Default.DeleteSweep, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
+                Icon(Icons.Default.DeleteSweep, contentDescription = null, modifier = Modifier.size(Size.iconSmall))
+                Spacer(modifier = Modifier.width(Spacing.sm))
                 Text(stringResource(R.string.clear_logs_button))
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Spacing.lg))
 
         Card(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .weight(1f),
-            shape = RoundedCornerShape(20.dp),
+            shape = AppShapes.large,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = Elevation.card),
         ) {
             if (logs.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -82,8 +86,8 @@ fun LogsTab() {
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                            .padding(Spacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
                 ) {
                     items(logs) { log ->
                         Text(
@@ -91,12 +95,12 @@ fun LogsTab() {
                             style =
                                 TextStyle(
                                     fontFamily = FontFamily.Monospace,
-                                    fontSize = 12.sp,
+                                    fontSize = FontSizes.small,
                                     color =
                                         if (log.contains("alert", ignoreCase = true) || log.contains("failed", ignoreCase = true) || log.contains("Error", ignoreCase = true)) {
                                             MaterialTheme.colorScheme.error
                                         } else if (log.contains("APPROVED")) {
-                                            Color(0xFF1E8E3E)
+                                            Status.success
                                         } else {
                                             MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
                                         },

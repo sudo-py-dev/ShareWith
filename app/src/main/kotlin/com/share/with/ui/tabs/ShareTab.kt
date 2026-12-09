@@ -2,6 +2,7 @@ package com.share.with.ui.tabs
 
 import android.content.Intent
 import android.os.Build
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -19,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
@@ -53,12 +53,17 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.share.with.AppShapes
 import com.share.with.AppState
+import com.share.with.Elevation
 import com.share.with.FileSharingService
+import com.share.with.FontSizes
 import com.share.with.R
 import com.share.with.SecurityMode
+import com.share.with.Size
+import com.share.with.Spacing
+import com.share.with.Status
+import com.share.with.Stroke
 import com.share.with.ui.components.ActiveSessionRow
 import com.share.with.ui.components.BlockedIpRow
 import com.share.with.ui.components.PendingApprovalRow
@@ -77,18 +82,18 @@ fun ShareTab(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = Spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
         // Status Card
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = AppShapes.large,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = Elevation.card),
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(Spacing.lg)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -103,26 +108,26 @@ fun ShareTab(
                             val statusDotColor by animateColorAsState(
                                 targetValue =
                                     if (AppState.serverStopping || AppState.serverStarting) {
-                                        Color(0xFFF9AB00)
+                                        Status.warning
                                     } else if (AppState.serverRunning) {
-                                        Color(0xFF1E8E3E)
+                                        Status.success
                                     } else {
-                                        Color(0xFFD93025)
+                                        Status.danger
                                     },
                                 label = "statusDot",
                             )
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(top = 4.dp),
+                                modifier = Modifier.padding(top = Spacing.xs),
                             ) {
                                 Box(
                                     modifier =
                                         Modifier
-                                            .size(8.dp)
-                                            .clip(RoundedCornerShape(50))
+                                            .size(Spacing.sm)
+                                            .clip(AppShapes.pill)
                                             .background(statusDotColor),
                                 )
-                                Spacer(modifier = Modifier.width(8.dp))
+                                Spacer(modifier = Modifier.width(Spacing.sm))
                                 Text(
                                     text =
                                         if (AppState.serverStopping) {
@@ -188,9 +193,9 @@ fun ShareTab(
                     }
 
                     if (AppState.serverRunning && serverUrl != null) {
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(Spacing.md))
                         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f))
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(Spacing.md))
 
                         Text(
                             text = stringResource(R.string.server_address),
@@ -201,7 +206,7 @@ fun ShareTab(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .padding(top = 4.dp),
+                                    .padding(top = Spacing.xs),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
@@ -260,15 +265,15 @@ fun ShareTab(
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = AppShapes.large,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = Elevation.card),
                 ) {
                     Column(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .padding(16.dp),
+                                .padding(Spacing.lg),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
@@ -276,7 +281,7 @@ fun ShareTab(
                             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                             textAlign = TextAlign.Center,
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(Spacing.md))
 
                         val foregroundColor = MaterialTheme.colorScheme.onSurface
                         val backgroundColor = MaterialTheme.colorScheme.surface
@@ -286,13 +291,13 @@ fun ShareTab(
                             }
                         if (qrBitmap != null) {
                             Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
+                                shape = AppShapes.medium,
+                                border = BorderStroke(Stroke.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
                                 color = backgroundColor,
                                 modifier =
                                     Modifier
-                                        .size(180.dp)
-                                        .padding(8.dp),
+                                        .size(Size.qrCode)
+                                        .padding(Spacing.sm),
                             ) {
                                 androidx.compose.foundation.Image(
                                     bitmap = qrBitmap,
@@ -310,11 +315,11 @@ fun ShareTab(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = AppShapes.large,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = Elevation.card),
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(Spacing.lg)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -324,7 +329,7 @@ fun ShareTab(
                             text = stringResource(R.string.shared_files_header),
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                             IconButton(onClick = onAddFile) {
                                 Icon(
                                     Icons.Default.Add,
@@ -342,24 +347,24 @@ fun ShareTab(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(Spacing.sm))
 
                     if (AppState.sharedItems.isEmpty()) {
                         Box(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .height(120.dp),
+                                    .height(Size.emptyState),
                             contentAlignment = Alignment.Center,
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(
                                     imageVector = Icons.Default.FolderOpen,
                                     contentDescription = null,
-                                    modifier = Modifier.size(32.dp),
+                                    modifier = Modifier.size(Size.iconLarge),
                                     tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
                                 )
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(Spacing.sm))
                                 Text(
                                     text = stringResource(R.string.empty_shared_list),
                                     style = MaterialTheme.typography.bodyMedium,
@@ -371,7 +376,7 @@ fun ShareTab(
                     } else {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                         ) {
                             for (item in AppState.sharedItems) {
                                 SharedFileRow(
@@ -401,7 +406,7 @@ fun ShareTab(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(Spacing.sm))
                         TextButton(
                             onClick = {
                                 AppState.clearSharedItems()
@@ -421,17 +426,17 @@ fun ShareTab(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = AppShapes.large,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = Elevation.card),
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(Spacing.lg)) {
                     Text(
                         text = stringResource(R.string.clients_header),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(Spacing.md))
 
                     val showPending = AppState.securityMode == SecurityMode.MANUAL_APPROVAL
                     val showBlocked = AppState.blockedIps.isNotEmpty()
@@ -447,12 +452,12 @@ fun ShareTab(
                     }
 
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                         modifier =
                             Modifier
                                 .fillMaxWidth()
                                 .horizontalScroll(rememberScrollState())
-                                .padding(vertical = 4.dp),
+                                .padding(vertical = Spacing.xs),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         ConnectionTabChip(
@@ -480,7 +485,7 @@ fun ShareTab(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(Spacing.lg))
 
                     when (clientTab) {
                         "active" -> {
@@ -489,13 +494,13 @@ fun ShareTab(
                                     text = stringResource(R.string.no_active_sessions),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.sm),
                                     textAlign = TextAlign.Center,
                                 )
                             } else {
                                 Column(
                                     modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                                 ) {
                                     for (active in AppState.activeSessions) {
                                         ActiveSessionRow(active)
@@ -509,13 +514,13 @@ fun ShareTab(
                                     text = stringResource(R.string.no_pending_approvals),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.sm),
                                     textAlign = TextAlign.Center,
                                 )
                             } else {
                                 Column(
                                     modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                                 ) {
                                     for (pending in AppState.pendingApprovals) {
                                         PendingApprovalRow(pending)
@@ -526,7 +531,7 @@ fun ShareTab(
                         "blocked" -> {
                             Column(
                                 modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                             ) {
                                 for (blockedIp in AppState.blockedIps) {
                                     BlockedIpRow(blockedIp)
@@ -553,14 +558,14 @@ fun ConnectionTabChip(
 
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(Spacing.xl),
         color = containerColor,
         contentColor = contentColor,
-        border = BorderStroke(1.dp, strokeColor),
-        modifier = Modifier.height(36.dp),
+        border = BorderStroke(Stroke.hairline, strokeColor),
+        modifier = Modifier.height(Size.control),
     ) {
         Box(
-            modifier = Modifier.padding(horizontal = 14.dp),
+            modifier = Modifier.padding(horizontal = Spacing.md),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -568,7 +573,7 @@ fun ConnectionTabChip(
                 style =
                     MaterialTheme.typography.labelMedium.copy(
                         fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold,
-                        letterSpacing = 0.1.sp,
+                        letterSpacing = FontSizes.tightSpacing,
                     ),
                 maxLines = 1,
             )
