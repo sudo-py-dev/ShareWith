@@ -209,7 +209,7 @@ fun AppUI() {
                                 .fillMaxSize()
                                 .padding(paddingValues)
                                 .background(MaterialTheme.colorScheme.background)
-                                .padding(start = Spacing.lg, top = Spacing.lg, end = Spacing.lg),
+                                .padding(start = Spacing.lg, top = Spacing.lg, end = Spacing.lg, bottom = Spacing.lg),
                     ) {
                         AnimatedContent(
                             targetState = currentTab,
