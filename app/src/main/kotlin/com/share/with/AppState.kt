@@ -192,6 +192,11 @@ object AppState {
 
     private val lock = Any()
 
+    /** Loads only the saved language, for screens that run before full initialization. */
+    fun loadLanguage(context: Context) {
+        selectedLanguage = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString("language", "en") ?: "en"
+    }
+
     fun initialize(context: Context) {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         loadSettings()

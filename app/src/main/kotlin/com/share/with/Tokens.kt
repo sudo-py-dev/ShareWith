@@ -55,6 +55,19 @@ object Stroke {
     val hairline = 1.dp
 }
 
+/** Opacity steps for tinted surfaces and secondary text. */
+object Alpha {
+    const val faint = 0.12f
+    const val tintLow = 0.18f
+    const val tint = 0.2f
+    const val subtle = 0.3f
+    const val mid = 0.35f
+    const val medium = 0.4f
+    const val soft = 0.5f
+    const val text = 0.6f
+    const val strong = 0.7f
+}
+
 object Motion {
     const val ENTER_MS = 220
     const val DELAY_MS = 90

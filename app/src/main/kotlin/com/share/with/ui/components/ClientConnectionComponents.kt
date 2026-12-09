@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import com.share.with.Alpha
 import com.share.with.ActiveSession
 import com.share.with.AppShapes
 import com.share.with.AppState
@@ -77,7 +78,7 @@ fun ClientConnectionRow(
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = Alpha.text),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -97,7 +98,7 @@ fun PendingApprovalRow(pending: PendingConnection) {
     ClientConnectionRow(
         title = pending.ipAddress,
         subtitle = pending.userAgent,
-        backgroundColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+        backgroundColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = Alpha.subtle),
     ) {
         AppIconButton(
             onClick = {
@@ -143,7 +144,7 @@ fun ActiveSessionRow(active: ActiveSession) {
     ClientConnectionRow(
         title = active.ipAddress,
         subtitle = active.userAgent,
-        backgroundColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        backgroundColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = Alpha.soft),
     ) {
         TextButton(
             onClick = {
@@ -162,7 +163,7 @@ fun BlockedIpRow(ip: String) {
     ClientConnectionRow(
         title = ip,
         subtitle = null,
-        backgroundColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.2f),
+        backgroundColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = Alpha.tint),
         titleColor = MaterialTheme.colorScheme.error,
     ) {
         FilledTonalButton(

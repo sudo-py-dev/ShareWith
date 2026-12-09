@@ -32,6 +32,8 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextDirection
+import com.share.with.ui.components.AppLocale
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 
@@ -40,10 +42,14 @@ class CrashActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val errorMessage = intent.getStringExtra("error_message") ?: getString(R.string.crash_unknown_error)
-        val stackTrace = intent.getStringExtra("stack_trace") ?: getString(R.string.crash_no_stack_trace)
+        AppState.loadLanguage(this)
+        val errorMessageExtra = intent.getStringExtra("error_message")
+        val stackTraceExtra = intent.getStringExtra("stack_trace")
 
         setContent {
+            AppLocale(AppState.selectedLanguage) {
+            val errorMessage = errorMessageExtra ?: stringResource(R.string.crash_unknown_error)
+            val stackTrace = stackTraceExtra ?: stringResource(R.string.crash_no_stack_trace)
             ShareWithTheme {
                 Scaffold(
                     containerColor = MaterialTheme.colorScheme.background,
@@ -78,7 +84,7 @@ class CrashActivity : ComponentActivity() {
                         Text(
                             text = stringResource(R.string.crash_message),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = Alpha.strong),
                         )
 
                         Spacer(modifier = Modifier.height(Spacing.xl))
@@ -87,11 +93,11 @@ class CrashActivity : ComponentActivity() {
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .heightIn(max =Size.logMaxHeight),
+                                    .heightIn(max = Size.logMaxHeight),
                             shape = AppShapes.medium,
                             colors =
                                 CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = Alpha.soft),
                                 ),
                         ) {
                             val scrollState = rememberScrollState()
@@ -115,6 +121,7 @@ class CrashActivity : ComponentActivity() {
                                     style =
                                         MaterialTheme.typography.labelSmall.copy(
                                             fontFamily = FontFamily.Monospace,
+                                            textDirection = TextDirection.Ltr,
                                             fontSize = FontSizes.caption,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         ),
@@ -122,7 +129,7 @@ class CrashActivity : ComponentActivity() {
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(Size.iconLarge))
+                        Spacer(modifier = Modifier.height(Spacing.xxl))
 
                         Button(
                             onClick = {
@@ -133,7 +140,7 @@ class CrashActivity : ComponentActivity() {
                                 startActivity(intent)
                                 finish()
                             },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().height(Size.button),
                             shape = AppShapes.medium,
                             colors =
                                 ButtonDefaults.buttonColors(
@@ -146,6 +153,7 @@ class CrashActivity : ComponentActivity() {
                         }
                     }
                 }
+            }
             }
         }
     }

@@ -70,6 +70,7 @@ import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.share.with.Alpha
 import com.share.with.AppShapes
 import com.share.with.AppState
 import com.share.with.Elevation
@@ -167,7 +168,7 @@ private fun <T> DropdownField(
                                 )
                             }
                         },
-                        modifier = Modifier.background(if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f) else Color.Transparent),
+                        modifier = Modifier.background(if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = Alpha.mid) else Color.Transparent),
                         onClick = {
                             onSelect(value)
                             expanded = false
@@ -370,7 +371,7 @@ fun SettingsTab(onSelectCertificate: () -> Unit) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = stringResource(R.string.cd_dismiss_warning),
-                                tint = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f),
+                                tint = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = Alpha.strong),
                             )
                         }
                     }
