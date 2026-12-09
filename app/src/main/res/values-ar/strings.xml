@@ -172,4 +172,6 @@
     <string name="cd_toggle_password">إظهار/إخفاء كلمة المرور</string>
     <string name="cd_dismiss_warning">إغلاق التحذير</string>
     <string name="version_unknown">غير معروف</string>
+    <string name="web_up_button">المستوى الأعلى</string>
+    <string name="web_path_label">مسار المجلد</string>
 </resources>

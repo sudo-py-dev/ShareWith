@@ -172,4 +172,6 @@
     <string name="cd_toggle_password">Afficher/masquer le mot de passe</string>
     <string name="cd_dismiss_warning">Fermer l\'avertissement</string>
     <string name="version_unknown">Inconnu</string>
+    <string name="web_up_button">Dossier parent</string>
+    <string name="web_path_label">Chemin du dossier</string>
 </resources>

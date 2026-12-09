@@ -2,69 +2,69 @@
 <html {dir}>
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <link rel="stylesheet" href="/style.css">
     <title>{title}</title>
     <script>
+        function showOnly(id) {
+            ['waitingContainer', 'approvedContainer', 'rejectedContainer'].forEach(function (c) {
+                document.getElementById(c).hidden = (c !== id);
+            });
+        }
         function checkApproval() {
             fetch('/approve-check?token={token}')
-                .then(response => response.json())
-                .then(data => {
+                .then(function (response) { return response.json(); })
+                .then(function (data) {
                     if (data.status === 'approved') {
-                        document.getElementById('waitingContainer').style.display = 'none';
-                        let approvedHtml = `
-                            <div class="container status-card">
-                                <div class="svg-icon-box">
-                                    <svg class="svg-icon" viewBox="0 0 100 100">
-                                        <path class="circle-path" d="M10,50 a40,40 0 1,0 80,0 a40,40 0 1,0 -80,0" fill="none" stroke="var(--success)" stroke-width="6" stroke-linecap="round" />
-                                        <path class="check-path" d="M30,52 L45,67 L70,35" fill="none" stroke="var(--success)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-                                    </svg>
-                                </div>
-                                <h1 style="color:var(--success);">{approvedTitle}</h1>
-                                <p class="subtitle" style="margin-bottom:0;">{approvedMessage}</p>
-                            </div>
-                        `;
-                        document.body.innerHTML = approvedHtml;
-                        setTimeout(() => {
-                            window.location.reload();
-                        }, 1200);
+                        showOnly('approvedContainer');
+                        setTimeout(function () { window.location.reload(); }, 1200);
                     } else if (data.status === 'rejected') {
-                        document.getElementById('waitingContainer').style.display = 'none';
-                        document.getElementById('rejectedContainer').style.display = 'block';
+                        showOnly('rejectedContainer');
                     } else {
                         setTimeout(checkApproval, 500);
                     }
                 })
-                .catch(err => {
-                    console.error('Error checking approval:', err);
-                    setTimeout(checkApproval, 3000);
-                });
+                .catch(function () { setTimeout(checkApproval, 3000); });
         }
         window.onload = checkApproval;
     </script>
 </head>
 <body>
-    <div id="waitingContainer" class="container status-card">
-        <div class="pulse-loader">
-            <div class="pulse-ring"></div>
-            <div class="pulse-ring"></div>
-            <div class="pulse-ring"></div>
-            <div class="pulse-center"></div>
+    <main class="center">
+        <div id="waitingContainer" class="card status-card" role="status" aria-live="polite">
+            <div class="pulse-loader" aria-hidden="true">
+                <div class="pulse-ring"></div>
+                <div class="pulse-ring"></div>
+                <div class="pulse-ring"></div>
+                <div class="pulse-center"></div>
+            </div>
+            <h1>{title}</h1>
+            <p class="subtitle">{message}</p>
         </div>
-        <h1>{title}</h1>
-        <p class="subtitle" style="margin-bottom:0;">{message}</p>
-    </div>
 
-    <div id="rejectedContainer" class="container status-card" style="display: none;">
-        <div class="svg-icon-box">
-            <svg class="svg-icon" viewBox="0 0 100 100">
+        <div id="approvedContainer" class="card status-card" role="status" hidden>
+            <div class="status-icon">
+                <svg class="status-svg" viewBox="0 0 100 100" aria-hidden="true">
+                    <path class="circle-path" d="M10,50 a40,40 0 1,0 80,0 a40,40 0 1,0 -80,0" fill="none" stroke="var(--success)" stroke-width="6" stroke-linecap="round" />
+                    <path class="check-path" d="M30,52 L45,67 L70,35" fill="none" stroke="var(--success)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </div>
+            <h1 class="text-success">{approvedTitle}</h1>
+            <p class="subtitle">{approvedMessage}</p>
+        </div>
+
+        <div id="rejectedContainer" class="card status-card" role="alert" hidden>
+            <div class="status-icon">
+            <svg class="status-svg" viewBox="0 0 100 100" aria-hidden="true">
                 <path class="circle-path" d="M10,50 a40,40 0 1,0 80,0 a40,40 0 1,0 -80,0" fill="none" stroke="var(--error)" stroke-width="6" stroke-linecap="round" />
                 <path class="cross-path1" d="M35,35 L65,65" fill="none" stroke="var(--error)" stroke-width="6" stroke-linecap="round" />
                 <path class="cross-path2" d="M65,35 L35,65" fill="none" stroke="var(--error)" stroke-width="6" stroke-linecap="round" />
             </svg>
+            </div>
+            <h1 class="text-error">{rejectedTitle}</h1>
+            <p class="subtitle">{rejectedMessage}</p>
         </div>
-        <h1 style="color:var(--error);">{rejectedTitle}</h1>
-        <p class="subtitle" style="margin-bottom:0;">{rejectedMessage}</p>
-    </div>
+    </main>
 </body>
 </html>

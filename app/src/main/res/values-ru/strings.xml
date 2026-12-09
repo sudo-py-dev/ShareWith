@@ -172,4 +172,6 @@
     <string name="cd_toggle_password">Показать/скрыть пароль</string>
     <string name="cd_dismiss_warning">Закрыть предупреждение</string>
     <string name="version_unknown">Неизвестно</string>
+    <string name="web_up_button">На уровень выше</string>
+    <string name="web_path_label">Путь к папке</string>
 </resources>

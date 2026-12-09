@@ -172,4 +172,6 @@
     <string name="cd_toggle_password">הצג/הסתר סיסמה</string>
     <string name="cd_dismiss_warning">סגור אזהרה</string>
     <string name="version_unknown">לא ידוע</string>
+    <string name="web_up_button">רמה אחת למעלה</string>
+    <string name="web_path_label">נתיב התיקייה</string>
 </resources>

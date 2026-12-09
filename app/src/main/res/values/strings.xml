@@ -172,4 +172,6 @@
     <string name="cd_toggle_password">Toggle password visibility</string>
     <string name="cd_dismiss_warning">Dismiss warning</string>
     <string name="version_unknown">Unknown</string>
+    <string name="web_up_button">Up one level</string>
+    <string name="web_path_label">Folder path</string>
 </resources>

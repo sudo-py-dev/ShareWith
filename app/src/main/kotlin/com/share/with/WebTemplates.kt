@@ -9,6 +9,7 @@ object WebTemplates {
     private var waitingHtml = ""
     private var rejectedHtml = ""
     private var filesHtml = ""
+    private var sprite = ""
     private var loaded = false
 
     fun loadTemplates(context: Context) {
@@ -18,6 +19,7 @@ object WebTemplates {
             loginHtml = context.assets.open("login.html").bufferedReader().use { it.readText() }
             waitingHtml = context.assets.open("waiting.html").bufferedReader().use { it.readText() }
             rejectedHtml = context.assets.open("rejected.html").bufferedReader().use { it.readText() }
+            sprite = context.assets.open("sprite.html").bufferedReader().use { it.readText() }
             filesHtml = context.assets.open("files.html").bufferedReader().use { it.readText() }
             loaded = true
         } catch (e: Exception) {
@@ -84,6 +86,8 @@ object WebTemplates {
             .replace("{placeholder}", escapeHtml(context.getString(R.string.web_login_password_placeholder)))
             .replace("{button}", escapeHtml(context.getString(R.string.web_login_button)))
             .replace("{csrfToken}", escapeHtml(csrfToken))
+            .replace("{sprite}", sprite)
+            .replace("{toggleLabel}", escapeHtml(context.getString(R.string.cd_toggle_password)))
     }
 
     fun waitingPage(
@@ -127,149 +131,142 @@ object WebTemplates {
         val directoryLabel = context.getString(R.string.web_directory_label)
         val fileLabel = context.getString(R.string.web_file_label)
         val downloadFolderNote = context.getString(R.string.web_download_folder_note)
-        val typeLabel = context.getString(R.string.web_type_label)
         val sizeLabel = context.getString(R.string.web_size_label)
         val downloadButtonLabel = context.getString(R.string.web_download_button)
         val previewButtonLabel = context.getString(R.string.web_preview_button)
         val openButtonLabel = context.getString(R.string.web_open_button)
         val headerName = context.getString(R.string.web_header_name)
         val headerActions = context.getString(R.string.web_header_actions)
+        val upLabel = context.getString(R.string.web_up_button)
+        val zipLabel = context.getString(R.string.web_zip_button)
         val searchPlaceholder = context.getString(R.string.web_search_placeholder)
         val emptySearchText = context.getString(R.string.web_empty_search_results)
 
         val itemsHtml = StringBuilder()
         if (files.isEmpty()) {
-            itemsHtml.append("<div class=\"empty-state\">${escapeHtml(emptyListLabel)}</div>")
+            itemsHtml.append("<li class=\"empty-state\">${escapeHtml(emptyListLabel)}</li>")
         } else {
-            for (file in files) {
+            for (file in files.sortedByDescending { it.isDirectory }) {
                 val isDir = file.isDirectory
                 val extension = file.name.substringAfterLast('.', "").lowercase()
-
-                // Determine file item layout class and icon
-                val (itemClass, icon) =
-                    when {
-                        isDir -> Pair("dir", "📁")
-                        extension in listOf("jpg", "jpeg", "png", "gif", "webp", "svg") -> Pair("image", "🖼️")
-                        extension in listOf("mp4", "mkv", "avi", "mov", "webm") -> Pair("video", "🎥")
-                        extension in listOf("mp3", "wav", "flac", "ogg", "m4a") -> Pair("audio", "🎵")
-                        extension in listOf("zip", "rar", "tar", "gz", "7z", "iso") -> Pair("archive", "📦")
-                        extension in listOf("pdf") -> Pair("doc", "📕")
-                        extension in listOf("txt", "md", "json", "xml", "html", "js", "ts", "kt", "css") -> Pair("doc", "📝")
-                        extension in listOf("apk") -> Pair("doc", "🤖")
-                        extension in listOf("doc", "docx", "xls", "xlsx", "ppt", "pptx") -> Pair("doc", "💼")
-                        else -> Pair("other", "📄")
-                    }
-
+                val kind = fileKind(isDir, extension)
+                val sizeText = if (isDir) "" else formatFileSize(file.size, sizeLabel)
                 val typeName = if (isDir) directoryLabel else fileLabel
-                val sizeText =
-                    if (isDir) {
-                        "--"
-                    } else {
-                        formatFileSize(file.size, sizeLabel)
-                    }
-
+                val metaText = if (isDir) typeName else "$typeName, $sizeText"
                 val downloadFilename = if (isDir) "${file.name}.zip" else file.name
 
-                val isPreviewable = !isDir && (extension in listOf("jpg", "jpeg", "png", "gif", "webp", "svg", "txt", "md", "json", "xml", "html", "js", "ts", "kt", "css", "log"))
+                val nameHtml =
+                    if (isDir && file.browseUrl != null) {
+                        "<a class=\"file-name\" href=\"${escapeHtml(file.browseUrl)}\" title=\"${escapeHtml(file.name)}\">${escapeHtml(file.name)}</a>"
+                    } else {
+                        "<span class=\"file-name\" title=\"${escapeHtml(file.name)}\">${escapeHtml(file.name)}</span>"
+                    }
+
                 val previewBtn =
-                    if (isPreviewable) {
-                        """<button class="action-btn btn-outline" onclick="previewFile('${escapeJs(
-                            file.name,
-                        )}', '${escapeJs(
-                            file.downloadUrl,
-                        )}&amp;preview=true', '${escapeJs(extension)}')">${escapeHtml(previewButtonLabel)}</button>"""
+                    if (!isDir && extension in previewable) {
+                        "<button type=\"button\" class=\"btn btn-outline\" data-preview=\"1\" " +
+                            "data-name=\"${escapeHtml(file.name)}\" data-url=\"${escapeHtml(file.downloadUrl)}&amp;preview=true\" " +
+                            "data-ext=\"${escapeHtml(extension)}\" aria-label=\"${escapeHtml(previewButtonLabel)}: ${escapeHtml(file.name)}\" " +
+                            "title=\"${escapeHtml(previewButtonLabel)}\">${icon("eye")}<span class=\"btn-label\">${escapeHtml(previewButtonLabel)}</span></button>"
                     } else {
                         ""
                     }
-
-                val actionButtons =
-                    if (isDir && file.browseUrl != null) {
-                        """
-                        <div class="file-actions">
-                            <a href="${escapeHtml(file.browseUrl)}" class="action-btn btn-primary">${escapeHtml(openButtonLabel)}</a>
-                            <a href="${escapeHtml(
-                            file.downloadUrl,
-                        )}" download="${escapeHtml(downloadFilename)}" class="action-btn btn-outline">${escapeHtml(context.getString(R.string.web_zip_button))}</a>
-                        </div>
-                        """.trimIndent()
-                    } else {
-                        """
-                        <div class="file-actions">
-                            $previewBtn
-                            <a href="${escapeHtml(file.downloadUrl)}" download="${escapeHtml(
-                            downloadFilename,
-                        )}" class="action-btn btn-primary">${escapeHtml(downloadButtonLabel)}</a>
-                        </div>
-                        """.trimIndent()
-                    }
+                val downloadLabel = if (isDir) zipLabel else downloadButtonLabel
+                val downloadBtn =
+                    "<a class=\"btn btn-tonal\" href=\"${escapeHtml(file.downloadUrl)}\" download=\"${escapeHtml(downloadFilename)}\" " +
+                        "aria-label=\"${escapeHtml(downloadLabel)}: ${escapeHtml(file.name)}\" title=\"${escapeHtml(downloadLabel)}\">" +
+                        "${icon("download")}<span class=\"btn-label\">${escapeHtml(downloadLabel)}</span></a>"
 
                 val pathHtml =
-                    if (file.path != null && file.path.isNotEmpty()) {
-                        "<div class=\"file-path\">${escapeHtml(file.path)}</div>"
-                    } else {
-                        ""
-                    }
+                    if (!file.path.isNullOrEmpty()) "<span class=\"file-path\">${escapeHtml(file.path)}</span>" else ""
 
                 itemsHtml.append(
-                    """
-                    <div class="file-item $itemClass">
-                        <div class="file-info">
-                            <span class="file-icon">$icon</span>
-                            <div class="file-name-container">
-                                <span class="file-name" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</span>
-                                $pathHtml
-                            </div>
-                        </div>
-                        <div class="file-type">${escapeHtml(typeName)}</div>
-                        <div class="file-size">${escapeHtml(sizeText)}</div>
-                        $actionButtons
-                    </div>
-                    """.trimIndent(),
+                    "<li class=\"file-item $kind\">" +
+                        "<div class=\"file-info\"><span class=\"file-icon\">${icon(kindIcon(kind))}</span>" +
+                        "<div class=\"file-text\">$nameHtml$pathHtml<span class=\"file-meta\">${escapeHtml(metaText)}</span></div></div>" +
+                        "<span class=\"file-size\">${escapeHtml(sizeText)}</span>" +
+                        "<div class=\"file-actions\">$previewBtn$downloadBtn</div></li>",
                 )
             }
         }
 
+        val last = breadcrumbs.lastIndex
         val breadcrumbsHtml =
-            breadcrumbs.joinToString(" <span>/</span> ") { (name, url) ->
-                if (url.isEmpty()) {
-                    "<span>${escapeHtml(name)}</span>"
+            breadcrumbs.withIndex().joinToString("") { (i, crumb) ->
+                val (name, url) = crumb
+                val label = escapeHtml(name)
+                val home = if (i == 0) icon("home") else ""
+                if (i == last || url.isEmpty()) {
+                    "<li><span aria-current=\"page\">$label</span></li>"
                 } else {
-                    "<a href=\"${escapeHtml(url)}\">${escapeHtml(name)}</a>"
+                    "<li><a href=\"${escapeHtml(url)}\">$home$label</a></li>"
                 }
+            }
+
+        val upTarget = breadcrumbs.getOrNull(breadcrumbs.lastIndex - 1)?.second
+        val upHtml =
+            if (!upTarget.isNullOrEmpty()) {
+                "<a class=\"icon-btn\" href=\"${escapeHtml(upTarget)}\" aria-label=\"${escapeHtml(upLabel)}\" title=\"${escapeHtml(upLabel)}\">${icon("up")}</a>"
+            } else {
+                ""
             }
 
         val searchBarHtml =
             if (files.isNotEmpty() || query != null) {
-                """
-                <form onsubmit="performSearch(event)">
-                    <div class="search-wrapper">
-                        <span class="search-icon" onclick="performSearch(event)" style="cursor: pointer;">🔍</span>
-                        <input type="text" id="searchInput" class="search-input" placeholder="${escapeHtml(
-                    searchPlaceholder,
-                )}" value="${escapeHtml(query ?: "")}" onkeyup="filterFiles(event)">
-                    </div>
-                </form>
-                """.trimIndent()
+                "<form class=\"search\" role=\"search\" onsubmit=\"performSearch(event)\">${icon("search")}" +
+                    "<input type=\"search\" id=\"searchInput\" placeholder=\"${escapeHtml(searchPlaceholder)}\" " +
+                    "aria-label=\"${escapeHtml(searchPlaceholder)}\" value=\"${escapeHtml(query ?: "")}\" oninput=\"filterFiles()\"></form>"
             } else {
                 ""
             }
 
         return filesHtml
             .replace("{dir}", getDirectionHtml(context))
+            .replace("{sprite}", sprite)
             .replace("{closeLabel}", escapeHtml(context.getString(R.string.close_button)))
+            .replace("{pathLabel}", escapeHtml(context.getString(R.string.web_path_label)))
             .replace("{title}", escapeHtml(context.getString(R.string.web_file_list_title)))
             .replace("{appName}", escapeHtml(context.getString(R.string.app_name)))
+            .replace("{upHtml}", upHtml)
             .replace("{breadcrumbsHtml}", breadcrumbsHtml)
             .replace("{searchBarHtml}", searchBarHtml)
             .replace("{itemsHtml}", itemsHtml.toString())
             .replace("{headerName}", escapeHtml(headerName))
-            .replace("{headerType}", escapeHtml(typeLabel))
             .replace("{headerSize}", escapeHtml(sizeLabel))
             .replace("{headerActions}", escapeHtml(headerActions))
             .replace("{emptySearchText}", jsLiteral(emptySearchText))
             .replace("{loadingLabel}", jsLiteral(context.getString(R.string.web_loading)))
             .replace("{loadErrorLabel}", jsLiteral(context.getString(R.string.web_load_error)))
     }
+
+    private val previewable = setOf("jpg", "jpeg", "png", "gif", "webp", "svg", "txt", "md", "json", "xml", "html", "js", "ts", "kt", "css", "log")
+
+    private fun fileKind(
+        isDir: Boolean,
+        ext: String,
+    ): String =
+        when {
+            isDir -> "dir"
+            ext in setOf("jpg", "jpeg", "png", "gif", "webp", "svg", "bmp", "heic") -> "image"
+            ext in setOf("mp4", "mkv", "avi", "mov", "webm") -> "video"
+            ext in setOf("mp3", "wav", "flac", "ogg", "m4a") -> "audio"
+            ext in setOf("zip", "rar", "tar", "gz", "7z", "iso", "apk") -> "archive"
+            ext in setOf("pdf", "txt", "md", "json", "xml", "html", "js", "ts", "kt", "css", "log", "doc", "docx", "xls", "xlsx", "ppt", "pptx") -> "doc"
+            else -> "other"
+        }
+
+    private fun kindIcon(kind: String): String =
+        when (kind) {
+            "dir" -> "folder"
+            "image" -> "image"
+            "video" -> "video"
+            "audio" -> "audio"
+            "archive" -> "archive"
+            "doc" -> "doc"
+            else -> "file"
+        }
+
+    private fun icon(name: String): String = "<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-$name\"/></svg>"
 
     private fun escapeHtml(str: String): String {
         return str.replace("&", "&amp;")
@@ -285,15 +282,6 @@ object WebTemplates {
             .replace("\"", "\\\"")
             .replace("\n", " ")
             .replace("<", "\\u003c")
-    }
-
-    private fun escapeJs(str: String): String {
-        return str.replace("\\", "\\\\")
-            .replace("'", "\\'")
-            .replace("\"", "\\\"")
-            .replace("&", "&amp;")
-            .replace("<", "&lt;")
-            .replace(">", "&gt;")
     }
 
     private fun formatFileSize(
