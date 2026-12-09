@@ -1,47 +1,71 @@
 <div align="center">
-  <img src="logo.svg" alt="ShareWith Logo" width="128" height="128">
+  <img src="logo.svg" alt="ShareWith logo" width="128" height="128">
 
-  # ShareWith 🚀
-  
-  **A powerful, secure, and fully offline Android file sharing application.**
+  # ShareWith
 
-  [![Build](https://github.com/sudo-py-dev/ShareWith/actions/workflows/release.yml/badge.svg)](https://github.com/sudo-py-dev/ShareWith/actions/workflows/release.yml)
-  [![Download APK](https://img.shields.io/badge/Download%20APK-Latest-green.svg)](https://github.com/sudo-py-dev/ShareWith/releases/latest)
-  [![API](https://img.shields.io/badge/API-26%2B-blue.svg?style=flat)](https://android-arsenal.com/api?level=26)
-  [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-  [![Kotlin](https://img.shields.io/badge/kotlin-2.4.0-blue.svg?logo=kotlin)](http://kotlinlang.org)
+  Share files and folders from your Android phone over local Wi-Fi. No internet, no cloud, no app needed on the other side.
+
+  [![CI](https://github.com/sudo-py-dev/ShareWith/actions/workflows/ci.yml/badge.svg)](https://github.com/sudo-py-dev/ShareWith/actions/workflows/ci.yml)
+  [![Release](https://img.shields.io/github/v/release/sudo-py-dev/ShareWith)](https://github.com/sudo-py-dev/ShareWith/releases/latest)
+  [![API](https://img.shields.io/badge/API-26%2B-blue.svg)](https://developer.android.com/tools/releases/platforms)
+  [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 </div>
 
----
+## What it does
 
-**ShareWith** turns your Android device into a robust, localized file server in seconds. Easily share files and entire folders over your local Wi-Fi network with anyone nearby—no cables, no internet access, and no cloud services required!
+- Pick files or folders and start a small web server on your phone.
+- Others open the address or scan the QR code in any browser on the same network.
+- They browse folders, search, preview and download files. Folders download as ZIP.
+- Works fully offline. Available in English, Hebrew, Spanish, Arabic, French and Russian.
 
-## ✨ What does it do?
+## Access modes
 
-* **📱 Share Instantly**: Simply select the files or folders you want to share from your Android device.
-* **📸 Quick Connect via QR**: Anyone nearby can instantly access your files by scanning a QR code with their phone, tablet, or laptop. No app installation needed on their end!
-* **📂 Browse Before Downloading**: Don't want to download a massive ZIP file? Your friends can dynamically browse the shared folders on their web browser and download only the specific files they need.
-* **📡 100% Offline**: Works completely offline over your local network. Your files never touch the internet, ensuring maximum privacy and no data usage.
-* **🌍 Fully Localized**: Available in Hebrew, Spanish, Arabic, French, Russian, and English.
+| Mode | Who gets in |
+| --- | --- |
+| Manual approval (default) | Each device must be approved on your phone |
+| Password | Anyone with the password |
+| Open | Anyone on the network |
 
-## 🔒 Security Options
+Use manual approval or a password on shared networks. By default the server speaks plain HTTP, so on untrusted Wi-Fi turn on HTTPS in Settings with your own PKCS12 certificate. See [SECURITY.md](SECURITY.md) for what is and is not protected.
 
-You have full control over who can access your files. ShareWith offers three distinct security modes depending on your environment:
+## Install
 
-1. **🛡️ Manual Approval (Recommended)**: The safest option. When someone tries to connect to your shared files, you will get a prompt on your Android device. You must manually approve their device before they can see or download anything.
-2. **🔑 Password Protected**: Secure your files with a custom password. Only people with the password can access the server.
-3. **🔓 Open Network**: Anyone connected to your local Wi-Fi can view and download the shared files immediately. *(Use with caution on public networks!)*
+1. Download the APK from the [latest release](https://github.com/sudo-py-dev/ShareWith/releases/latest).
+2. Install it on Android 8.0 or newer.
+3. Open the app, choose what to share, start the server.
 
-## 🚀 How to Install
+The app asks for all-files access so it can serve any folder you pick.
 
-1. Download the latest APK from the [Releases](https://github.com/sudo-py-dev/ShareWith/releases/latest) page.
-2. Install it on your Android device (Android 8.0 or newer).
-3. Open the app, select what you want to share, and start sharing!
+## Build from source
 
-## 🤝 Contributing
+Requirements: JDK 17 and the Android SDK.
 
-Contributions, issues, and feature requests are welcome! Feel free to check out the [issues page](https://github.com/sudo-py-dev/ShareWith/issues).
+```bash
+./gradlew testDebugUnitTest   # unit tests
+./gradlew assembleDebug       # debug APK in app/build/outputs/apk/debug
+```
 
-## 📜 License
+Release builds are signed in CI when a `v*` tag is pushed. Locally, set `keystore.password` in `local.properties` and provide `app/release.keystore`.
 
-This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file for details.
+## Project layout
+
+```
+app/src/main/kotlin/com/share/with/
+  MainActivity.kt        entry point
+  AppState.kt            settings and live state
+  SecretStore.kt         Keystore-backed encryption for saved passwords
+  ServerManager.kt       Ktor server, auth, downloads
+  WebTemplates.kt        HTML pages served to browsers
+  FileSharingService.kt  foreground service
+  ui/                    Compose screens
+app/src/main/assets/     web page templates and CSS
+app/src/test/            unit tests
+```
+
+## Contributing
+
+Issues and pull requests are welcome. Please run the unit tests before opening a PR and report security problems as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
