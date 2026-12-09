@@ -45,7 +45,7 @@ fun ClientConnectionRow(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         color = backgroundColor,
         tonalElevation = 1.dp,
     ) {
@@ -104,7 +104,7 @@ fun PendingApprovalRow(pending: PendingConnection) {
             modifier = Modifier.size(40.dp),
             colors =
                 IconButtonDefaults.filledIconButtonColors(
-                    containerColor = Color(0xFF10B981),
+                    containerColor = Color(0xFF1E8E3E),
                     contentColor = Color.White,
                 ),
         ) {

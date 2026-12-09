@@ -84,8 +84,9 @@ fun ShareTab(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -102,11 +103,11 @@ fun ShareTab(
                             val statusDotColor by animateColorAsState(
                                 targetValue =
                                     if (AppState.serverStopping || AppState.serverStarting) {
-                                        Color(0xFFF59E0B)
+                                        Color(0xFFF9AB00)
                                     } else if (AppState.serverRunning) {
-                                        Color(0xFF10B981)
+                                        Color(0xFF1E8E3E)
                                     } else {
-                                        Color(0xFFEF4444)
+                                        Color(0xFFD93025)
                                     },
                                 label = "statusDot",
                             )
@@ -259,8 +260,9 @@ fun ShareTab(
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                 ) {
                     Column(
                         modifier =
@@ -308,8 +310,9 @@ fun ShareTab(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -418,8 +421,9 @@ fun ShareTab(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(

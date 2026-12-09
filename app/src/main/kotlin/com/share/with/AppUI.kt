@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -159,7 +160,7 @@ fun AppUI() {
                     bottomBar = {
                         NavigationBar(
                             containerColor = MaterialTheme.colorScheme.surface,
-                            tonalElevation = 8.dp,
+                            tonalElevation = 3.dp,
                         ) {
                             NavigationBarItem(
                                 icon = { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null) },
@@ -199,7 +200,7 @@ fun AppUI() {
                         AnimatedContent(
                             targetState = currentTab,
                             transitionSpec = {
-                                fadeIn() togetherWith fadeOut()
+                                fadeIn(tween(220, delayMillis = 90)) togetherWith fadeOut(tween(90))
                             },
                         ) { tab ->
                             when (tab) {

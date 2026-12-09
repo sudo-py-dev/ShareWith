@@ -53,7 +53,7 @@ fun SharedFileRow(
             Icon(
                 imageVector = icon,
                 contentDescription = if (isDir) "Folder" else "File",
-                tint = if (isDir) Color(0xFFFBBF24) else Color(0xFF3B82F6),
+                tint = if (isDir) Color(0xFFF9AB00) else Color(0xFF1A73E8),
                 modifier = Modifier.size(28.dp),
             )
             Spacer(modifier = Modifier.width(16.dp))

@@ -131,7 +131,7 @@ fun InAppFilePickerDialog(
                         ) {
                             Icon(
                                 imageVector = if (isDir) Icons.Default.Folder else Icons.AutoMirrored.Filled.InsertDriveFile,
-                                tint = if (isDir) Color(0xFFFBBF24) else Color(0xFF60A5FA),
+                                tint = if (isDir) Color(0xFFF9AB00) else Color(0xFF8AB4F8),
                                 contentDescription = null,
                                 modifier = Modifier.size(24.dp),
                             )

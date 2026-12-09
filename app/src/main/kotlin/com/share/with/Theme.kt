@@ -14,47 +14,52 @@ import androidx.compose.ui.unit.sp
 
 private val DarkColorScheme =
     darkColorScheme(
-        // Indigo 400
-        primary = Color(0xFF818CF8),
-        onPrimary = Color(0xFF0F172A),
-        // Indigo 900
-        primaryContainer = Color(0xFF312E81),
-        onPrimaryContainer = Color(0xFFE0E7FF),
-        // Violet 400
-        secondary = Color(0xFFA78BFA),
-        onSecondary = Color(0xFF0F172A),
-        // Extra dark slate
-        background = Color(0xFF0B0F19),
-        onBackground = Color(0xFFF8FAFC),
-        // Slightly lighter surface
-        surface = Color(0xFF151B2C),
-        onSurface = Color(0xFFF1F5F9),
-        // Slate 800
-        surfaceVariant = Color(0xFF1E293B),
-        onSurfaceVariant = Color(0xFFCBD5E1),
-        outline = Color(0xFF475569),
+        primary = Color(0xFF8AB4F8),
+        onPrimary = Color(0xFF062E6F),
+        primaryContainer = Color(0xFF174EA6),
+        onPrimaryContainer = Color(0xFFD2E3FC),
+        secondary = Color(0xFF81C995),
+        onSecondary = Color(0xFF0D3B1E),
+        secondaryContainer = Color(0xFF1E5631),
+        onSecondaryContainer = Color(0xFFCEEAD6),
+        tertiary = Color(0xFFFDD663),
+        onTertiary = Color(0xFF3F2E00),
+        background = Color(0xFF202124),
+        onBackground = Color(0xFFE8EAED),
+        surface = Color(0xFF292A2D),
+        onSurface = Color(0xFFE8EAED),
+        surfaceVariant = Color(0xFF3C4043),
+        onSurfaceVariant = Color(0xFFBDC1C6),
+        outline = Color(0xFF5F6368),
+        error = Color(0xFFF28B82),
+        onError = Color(0xFF601410),
+        errorContainer = Color(0xFF8C1D18),
+        onErrorContainer = Color(0xFFFAD2CF),
     )
 
 private val LightColorScheme =
     lightColorScheme(
-        // Indigo 600
-        primary = Color(0xFF4F46E5),
+        primary = Color(0xFF1A73E8),
         onPrimary = Color(0xFFFFFFFF),
-        // Indigo 100
-        primaryContainer = Color(0xFFE0E7FF),
-        onPrimaryContainer = Color(0xFF312E81),
-        // Violet 600
-        secondary = Color(0xFF7C3AED),
+        primaryContainer = Color(0xFFD2E3FC),
+        onPrimaryContainer = Color(0xFF174EA6),
+        secondary = Color(0xFF1E8E3E),
         onSecondary = Color(0xFFFFFFFF),
-        // Slate 50
-        background = Color(0xFFF8FAFC),
-        onBackground = Color(0xFF0F172A),
+        secondaryContainer = Color(0xFFCEEAD6),
+        onSecondaryContainer = Color(0xFF0D652D),
+        tertiary = Color(0xFFF9AB00),
+        onTertiary = Color(0xFF3F2E00),
+        background = Color(0xFFF8F9FA),
+        onBackground = Color(0xFF202124),
         surface = Color(0xFFFFFFFF),
-        onSurface = Color(0xFF1E293B),
-        // Slate 200
-        surfaceVariant = Color(0xFFE2E8F0),
-        onSurfaceVariant = Color(0xFF475569),
-        outline = Color(0xFF94A3B8),
+        onSurface = Color(0xFF202124),
+        surfaceVariant = Color(0xFFF1F3F4),
+        onSurfaceVariant = Color(0xFF5F6368),
+        outline = Color(0xFFDADCE0),
+        error = Color(0xFFD93025),
+        onError = Color(0xFFFFFFFF),
+        errorContainer = Color(0xFFFAD2CF),
+        onErrorContainer = Color(0xFF8C1D18),
     )
 
 private val AppTypography =
