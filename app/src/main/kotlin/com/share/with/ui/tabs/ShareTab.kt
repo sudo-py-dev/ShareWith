@@ -7,6 +7,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,7 +37,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -70,9 +70,11 @@ import com.share.with.Status
 import com.share.with.Stroke
 import com.share.with.ui.components.ActiveSessionRow
 import com.share.with.ui.components.AppCard
+import com.share.with.ui.components.AppIconButton
 import com.share.with.ui.components.BlockedIpRow
 import com.share.with.ui.components.PendingApprovalRow
 import com.share.with.ui.components.SharedFileRow
+import com.share.with.ui.components.pressScale
 import com.share.with.ui.utils.generateQrCodeBitmap
 
 @Composable
@@ -172,10 +174,12 @@ fun ShareTab(
                         }
                     }
 
+                    val startSource = remember { MutableInteractionSource() }
                     Button(
                         onClick = toggleServer,
                         enabled = !isBusy,
-                        modifier = Modifier.fillMaxWidth().height(Size.button),
+                        interactionSource = startSource,
+                        modifier = Modifier.fillMaxWidth().height(Size.button).pressScale(startSource),
                         colors =
                             ButtonDefaults.buttonColors(
                                 containerColor = if (running) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
@@ -218,7 +222,7 @@ fun ShareTab(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
-                                    IconButton(
+                                    AppIconButton(
                                         onClick = {
                                             clipboardManager.setText(AnnotatedString(serverUrl))
                                             AppState.addLog(context.getString(R.string.log_url_copied))
@@ -230,7 +234,7 @@ fun ShareTab(
                                             tint = MaterialTheme.colorScheme.primary,
                                         )
                                     }
-                                    IconButton(
+                                    AppIconButton(
                                         onClick = {
                                             val sendIntent: Intent =
                                                 Intent().apply {
@@ -322,14 +326,14 @@ fun ShareTab(
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                            IconButton(onClick = onAddFile) {
+                            AppIconButton(onClick = onAddFile) {
                                 Icon(
                                     Icons.Default.Add,
                                     contentDescription = stringResource(R.string.add_file_button),
                                     tint = MaterialTheme.colorScheme.primary,
                                 )
                             }
-                            IconButton(onClick = onAddFolder) {
+                            AppIconButton(onClick = onAddFolder) {
                                 Icon(
                                     Icons.Default.Folder,
                                     contentDescription = stringResource(R.string.add_folder_button),

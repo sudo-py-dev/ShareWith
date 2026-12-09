@@ -41,7 +41,6 @@ import com.share.with.AppShapes
 import com.share.with.R
 import com.share.with.Size
 import com.share.with.Spacing
-import com.share.with.Status
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -144,7 +143,7 @@ fun InAppFilePickerDialog(
                         ) {
                             Icon(
                                 imageVector = if (isDir) Icons.Default.Folder else Icons.AutoMirrored.Filled.InsertDriveFile,
-                                tint = if (isDir) Status.warning else MaterialTheme.colorScheme.primary,
+                                tint = if (isDir) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 contentDescription = null,
                                 modifier = Modifier.size(Size.iconMedium),
                             )
