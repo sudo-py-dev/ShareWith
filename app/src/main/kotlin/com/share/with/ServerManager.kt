@@ -306,12 +306,7 @@ object ServerManager {
                                             }
                                             val approvedSession = AppState.activeSessions.find { it.token == tokenParam && it.ipAddress == ip }
                                             if (approvedSession != null) {
-                                                call.response.cookies.append(
-                                                    SESSION_COOKIE_NAME,
-                                                    tokenParam,
-                                                    path = "/",
-                                                    httpOnly = true,
-                                                )
+                                                setSessionCookie(call, tokenParam)
                                                 call.respondRedirect("/")
                                                 return@get
                                             }
@@ -376,7 +371,7 @@ object ServerManager {
                                     val newToken = UUID.randomUUID().toString()
                                     AppState.addActive(newToken, ip, userAgent)
                                     AppState.addLog("Authentication successful for $ip ($userAgent)")
-                                    call.response.cookies.append(SESSION_COOKIE_NAME, newToken, path = "/", httpOnly = true)
+                                    setSessionCookie(call, newToken)
                                     call.respondRedirect("/")
                                 } else {
                                     loginAttempts[ip] = attempts + 1
@@ -420,7 +415,7 @@ object ServerManager {
                                 }
 
                                 if (status == "approved") {
-                                    call.response.cookies.append(SESSION_COOKIE_NAME, token, path = "/", httpOnly = true)
+                                    setSessionCookie(call, token)
                                 }
                                 call.respondText("{\"status\":\"$status\"}", ContentType.Application.Json)
                             }
@@ -473,6 +468,9 @@ object ServerManager {
                                     AppState.addLog("File ${if (isPreview) "previewed" else "downloaded"}: ${targetFile.name} by $ip")
                                     val encodedName = java.net.URLEncoder.encode(targetFile.name, "UTF-8").replace("+", "%20")
                                     val disposition = if (isPreview) "inline" else "attachment"
+                                    if (isPreview) {
+                                        call.response.header("Content-Security-Policy", "default-src 'none'; sandbox")
+                                    }
                                     call.response.header(
                                         HttpHeaders.ContentDisposition,
                                         "$disposition; filename=\"$encodedName\"; filename*=UTF-8''$encodedName",
@@ -509,6 +507,20 @@ object ServerManager {
                 AppState.serverStarting = false
             }
         }.start()
+    }
+
+    private fun setSessionCookie(
+        call: io.ktor.server.application.ApplicationCall,
+        token: String,
+    ) {
+        call.response.cookies.append(
+            SESSION_COOKIE_NAME,
+            token,
+            path = "/",
+            httpOnly = true,
+            secure = AppState.isHttpsActive,
+            extensions = mapOf("SameSite" to "Lax"),
+        )
     }
 
     private fun loadKeyStore(): KeyStore? {

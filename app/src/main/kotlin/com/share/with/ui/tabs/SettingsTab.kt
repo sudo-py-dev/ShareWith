@@ -222,9 +222,7 @@ fun SettingsTab(onSelectCertificate: () -> Unit) {
                         },
                         isError = portError != null,
                         supportingText = {
-                            if (portError != null) {
-                                Text(portError!!, color = MaterialTheme.colorScheme.error)
-                            }
+                            portError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                         },
                         enabled = !AppState.serverRunning,
                         modifier =
@@ -407,9 +405,7 @@ fun SettingsTab(onSelectCertificate: () -> Unit) {
                             },
                             isError = httpsPortError != null,
                             supportingText = {
-                                if (httpsPortError != null) {
-                                    Text(httpsPortError!!, color = MaterialTheme.colorScheme.error)
-                                }
+                                httpsPortError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                             },
                             enabled = !AppState.serverRunning,
                             modifier = Modifier.fillMaxWidth(),
