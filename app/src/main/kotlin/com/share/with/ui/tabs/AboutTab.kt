@@ -74,9 +74,9 @@ fun rememberAppVersion(): String {
     val context = LocalContext.current
     return remember(context) {
         try {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "Unknown"
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: context.getString(R.string.version_unknown)
         } catch (e: Exception) {
-            "Unknown"
+            context.getString(R.string.version_unknown)
         }
     }
 }

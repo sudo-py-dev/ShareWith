@@ -161,4 +161,15 @@
     <string name="description_text">Una aplicación de intercambio de archivos en red local de alto rendimiento, segura y fácil de usar.</string>
     <string name="about_source_code">Código fuente en GitHub</string>
     <string name="about_report_issue">Informar de un problema</string>
+    <string name="web_loading">Cargando...</string>
+    <string name="web_load_error">Error al cargar el archivo</string>
+    <string name="web_zip_button">ZIP</string>
+    <string name="err_dir_not_found">Carpeta compartida no encontrada</string>
+    <string name="err_file_not_found">Archivo compartido no encontrado</string>
+    <string name="err_invalid_session">Sesión de solicitud no válida</string>
+    <string name="cd_folder">Carpeta</string>
+    <string name="cd_file">Archivo</string>
+    <string name="cd_toggle_password">Mostrar/ocultar contraseña</string>
+    <string name="cd_dismiss_warning">Descartar advertencia</string>
+    <string name="version_unknown">Desconocido</string>
 </resources>

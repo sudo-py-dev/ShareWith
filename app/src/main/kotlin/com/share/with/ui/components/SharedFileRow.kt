@@ -54,7 +54,7 @@ fun SharedFileRow(
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = if (isDir) "Folder" else "File",
+                contentDescription = stringResource(if (isDir) R.string.cd_folder else R.string.cd_file),
                 tint = if (isDir) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(Size.iconMedium),
             )

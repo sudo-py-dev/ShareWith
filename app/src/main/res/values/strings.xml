@@ -161,4 +161,15 @@
     <string name="library_qrcode_desc">QRCode-Kotlin - Simple QRCode generation for Kotlin.</string>
     <string name="about_source_code">Source code on GitHub</string>
     <string name="about_report_issue">Report an issue</string>
+    <string name="web_loading">Loading...</string>
+    <string name="web_load_error">Error loading file</string>
+    <string name="web_zip_button">ZIP</string>
+    <string name="err_dir_not_found">Shared folder not found</string>
+    <string name="err_file_not_found">Shared file not found</string>
+    <string name="err_invalid_session">Invalid request session</string>
+    <string name="cd_folder">Folder</string>
+    <string name="cd_file">File</string>
+    <string name="cd_toggle_password">Toggle password visibility</string>
+    <string name="cd_dismiss_warning">Dismiss warning</string>
+    <string name="version_unknown">Unknown</string>
 </resources>

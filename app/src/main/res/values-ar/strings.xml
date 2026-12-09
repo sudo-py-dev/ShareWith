@@ -161,4 +161,15 @@
     <string name="description_text">تطبيق لمشاركة الملفات على الشبكة المحلية يتميز بالأداء العالي والأمان وسهولة الاستخدام.</string>
     <string name="about_source_code">الشيفرة المصدرية على GitHub</string>
     <string name="about_report_issue">الإبلاغ عن مشكلة</string>
+    <string name="web_loading">جارٍ التحميل...</string>
+    <string name="web_load_error">خطأ في تحميل الملف</string>
+    <string name="web_zip_button">ZIP</string>
+    <string name="err_dir_not_found">المجلد المشارك غير موجود</string>
+    <string name="err_file_not_found">الملف المشارك غير موجود</string>
+    <string name="err_invalid_session">جلسة الطلب غير صالحة</string>
+    <string name="cd_folder">مجلد</string>
+    <string name="cd_file">ملف</string>
+    <string name="cd_toggle_password">إظهار/إخفاء كلمة المرور</string>
+    <string name="cd_dismiss_warning">إغلاق التحذير</string>
+    <string name="version_unknown">غير معروف</string>
 </resources>

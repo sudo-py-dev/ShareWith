@@ -29,10 +29,43 @@ object WebTemplates {
         return styleCss
     }
 
-    private fun getDirectionHtml(): String {
-        val lang = escapeHtml(AppState.selectedLanguage)
-        val dir = if (AppState.selectedLanguage == "he" || AppState.selectedLanguage == "ar") "rtl" else "ltr"
-        return "lang=\"$lang\" dir=\"$dir\""
+    private val supportedLanguages = setOf("en", "ar", "fr", "es", "he", "ru")
+
+    /** Picks the first supported language from an Accept-Language header, else [fallback]. */
+    fun pickLanguage(
+        header: String?,
+        fallback: String,
+    ): String {
+        if (header.isNullOrBlank()) return fallback
+        val ranked =
+            header.split(",").mapNotNull { part ->
+                val pieces = part.trim().split(";")
+                val tag = pieces[0].trim().lowercase()
+                if (tag.isEmpty() || tag == "*") return@mapNotNull null
+                val q = pieces.drop(1).firstOrNull { it.trim().startsWith("q=") }?.substringAfter("=")?.trim()?.toDoubleOrNull() ?: 1.0
+                val primary = tag.substringBefore('-').let { if (it == "iw") "he" else it }
+                Pair(primary, q)
+            }
+        return ranked.filter { it.second > 0 }.sortedByDescending { it.second }.firstOrNull { it.first in supportedLanguages }?.first ?: fallback
+    }
+
+    fun isRtl(lang: String): Boolean = lang == "he" || lang == "ar"
+
+    /** Context whose resources follow the web client's language. */
+    fun localize(
+        context: Context,
+        acceptLanguage: String?,
+    ): Context {
+        val lang = pickLanguage(acceptLanguage, AppState.selectedLanguage)
+        val config = android.content.res.Configuration(context.resources.configuration)
+        config.setLocale(Locale(lang))
+        return context.createConfigurationContext(config)
+    }
+
+    private fun getDirectionHtml(context: Context): String {
+        val lang = context.resources.configuration.locales[0].language.let { if (it == "iw") "he" else it }
+        val dir = if (isRtl(lang)) "rtl" else "ltr"
+        return "lang=\"${escapeHtml(lang)}\" dir=\"$dir\""
     }
 
     fun loginPage(
@@ -42,7 +75,7 @@ object WebTemplates {
     ): String {
         val errorHtml = if (error != null) "<div class=\"error-box\">${escapeHtml(error)}</div>" else ""
         return loginHtml
-            .replace("{dir}", getDirectionHtml())
+            .replace("{dir}", getDirectionHtml(context))
             .replace("{title}", escapeHtml(context.getString(R.string.web_login_title)))
             .replace("{appName}", escapeHtml(context.getString(R.string.app_name)))
             .replace("{subtitle}", escapeHtml(context.getString(R.string.web_login_title)))
@@ -58,7 +91,7 @@ object WebTemplates {
         token: String,
     ): String {
         return waitingHtml
-            .replace("{dir}", getDirectionHtml())
+            .replace("{dir}", getDirectionHtml(context))
             .replace("{title}", escapeHtml(context.getString(R.string.web_waiting_approval_title)))
             .replace("{message}", escapeHtml(context.getString(R.string.web_waiting_approval_message)))
             .replace("{approvedTitle}", escapeHtml(context.getString(R.string.web_approved_title)))
@@ -70,7 +103,7 @@ object WebTemplates {
 
     fun rejectedPage(context: Context): String {
         return rejectedHtml
-            .replace("{dir}", getDirectionHtml())
+            .replace("{dir}", getDirectionHtml(context))
             .replace("{title}", escapeHtml(context.getString(R.string.web_rejected_title)))
             .replace("{message}", escapeHtml(context.getString(R.string.web_rejected_message)))
     }
@@ -156,7 +189,7 @@ object WebTemplates {
                             <a href="${escapeHtml(file.browseUrl)}" class="action-btn btn-primary">${escapeHtml(openButtonLabel)}</a>
                             <a href="${escapeHtml(
                             file.downloadUrl,
-                        )}" download="${escapeHtml(downloadFilename)}" class="action-btn btn-outline">ZIP</a>
+                        )}" download="${escapeHtml(downloadFilename)}" class="action-btn btn-outline">${escapeHtml(context.getString(R.string.web_zip_button))}</a>
                         </div>
                         """.trimIndent()
                     } else {
@@ -222,7 +255,7 @@ object WebTemplates {
             }
 
         return filesHtml
-            .replace("{dir}", getDirectionHtml())
+            .replace("{dir}", getDirectionHtml(context))
             .replace("{closeLabel}", escapeHtml(context.getString(R.string.close_button)))
             .replace("{title}", escapeHtml(context.getString(R.string.web_file_list_title)))
             .replace("{appName}", escapeHtml(context.getString(R.string.app_name)))
@@ -233,7 +266,9 @@ object WebTemplates {
             .replace("{headerType}", escapeHtml(typeLabel))
             .replace("{headerSize}", escapeHtml(sizeLabel))
             .replace("{headerActions}", escapeHtml(headerActions))
-            .replace("{emptySearchText}", escapeHtml(emptySearchText))
+            .replace("{emptySearchText}", jsLiteral(emptySearchText))
+            .replace("{loadingLabel}", jsLiteral(context.getString(R.string.web_loading)))
+            .replace("{loadErrorLabel}", jsLiteral(context.getString(R.string.web_load_error)))
     }
 
     private fun escapeHtml(str: String): String {
@@ -242,6 +277,14 @@ object WebTemplates {
             .replace(">", "&gt;")
             .replace("\"", "&quot;")
             .replace("'", "&#x27;")
+    }
+
+    private fun jsLiteral(str: String): String {
+        return str.replace("\\", "\\\\")
+            .replace("'", "\\'")
+            .replace("\"", "\\\"")
+            .replace("\n", " ")
+            .replace("<", "\\u003c")
     }
 
     private fun escapeJs(str: String): String {
