@@ -20,6 +20,8 @@
     <string name="add_folder_button">Add Folder</string>
     <string name="copy_link_button">Copy Link</string>
     <string name="share_link_button">Share Link</string>
+    <string name="remove_button">Remove</string>
+    <string name="close_button">Close</string>
     <string name="clear_all_button">Clear All</string>
     <string name="empty_shared_list">No files selected. Add some files to start sharing.</string>
     

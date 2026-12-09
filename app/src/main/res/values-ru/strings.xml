@@ -20,6 +20,8 @@
     <string name="add_folder_button">Добавить папку</string>
     <string name="copy_link_button">Копировать ссылку</string>
     <string name="share_link_button">Поделиться ссылкой</string>
+    <string name="remove_button">Удалить</string>
+    <string name="close_button">Закрыть</string>
     <string name="clear_all_button">Очистить всё</string>
     <string name="empty_shared_list">Нет выбранных файлов. Добавьте файлы, чтобы начать делиться.</string>
     

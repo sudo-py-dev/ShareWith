@@ -30,7 +30,9 @@ object WebTemplates {
     }
 
     private fun getDirectionHtml(): String {
-        return if (AppState.selectedLanguage == "he" || AppState.selectedLanguage == "ar") "dir=\"rtl\"" else "dir=\"ltr\""
+        val lang = escapeHtml(AppState.selectedLanguage)
+        val dir = if (AppState.selectedLanguage == "he" || AppState.selectedLanguage == "ar") "rtl" else "ltr"
+        return "lang=\"$lang\" dir=\"$dir\""
     }
 
     fun loginPage(
@@ -221,6 +223,7 @@ object WebTemplates {
 
         return filesHtml
             .replace("{dir}", getDirectionHtml())
+            .replace("{closeLabel}", escapeHtml(context.getString(R.string.close_button)))
             .replace("{title}", escapeHtml(context.getString(R.string.web_file_list_title)))
             .replace("{appName}", escapeHtml(context.getString(R.string.app_name)))
             .replace("{breadcrumbsHtml}", breadcrumbsHtml)
