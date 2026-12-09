@@ -5,19 +5,32 @@ import android.content.Intent
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BatteryAlert
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Lan
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
@@ -28,7 +41,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +58,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -65,31 +79,178 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
+private val SectionShape = RoundedCornerShape(20.dp)
+
+@Composable
+private fun SettingsSection(
+    icon: ImageVector,
+    title: String,
+    content: @Composable () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().animateContentSize(),
+        shape = SectionShape,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(
+                    modifier = Modifier.size(36.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+                Text(text = title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
+            }
+            content()
+        }
+    }
+}
+
+@Composable
+private fun FieldLabel(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun HelperText(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun <T> DropdownField(
+    label: String,
+    options: List<Pair<T, String>>,
+    selected: T,
+    enabled: Boolean = true,
+    onSelect: (T) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val currentName = options.find { it.first == selected }?.second ?: options.first().second
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        FieldLabel(label)
+        ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { if (enabled) expanded = !expanded }) {
+            OutlinedTextField(
+                value = currentName,
+                onValueChange = {},
+                readOnly = true,
+                enabled = enabled,
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled).fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
+            )
+            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                options.forEach { (value, name) ->
+                    DropdownMenuItem(
+                        text = { Text(name) },
+                        onClick = {
+                            onSelect(value)
+                            expanded = false
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PasswordField(
+    value: String,
+    placeholder: String,
+    enabled: Boolean = true,
+    onChange: (String) -> Unit,
+) {
+    var visible by remember { mutableStateOf(false) }
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        placeholder = { Text(placeholder) },
+        singleLine = true,
+        enabled = enabled,
+        shape = RoundedCornerShape(12.dp),
+        visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+        trailingIcon = {
+            IconButton(onClick = { visible = !visible }) {
+                Icon(
+                    imageVector = if (visible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                    contentDescription = "Toggle password visibility",
+                )
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun PortField(
+    value: String,
+    enabled: Boolean,
+    onValueChange: (String) -> Unit,
+    error: String?,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        isError = error != null,
+        supportingText = { error?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
+        enabled = enabled,
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+    )
+}
+
+@Composable
+private fun Reveal(
+    visible: Boolean,
+    content: @Composable () -> Unit,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) { content() }
+    }
+}
+
 @Composable
 fun SettingsTab(onSelectCertificate: () -> Unit) {
     val coroutineScope = rememberCoroutineScope()
-    var showPassword by remember { mutableStateOf(false) }
     var portError by remember { mutableStateOf<String?>(null) }
     var httpsPortError by remember { mutableStateOf<String?>(null) }
-    var showHttpsPassword by remember { mutableStateOf(false) }
-
     val context = LocalContext.current
 
     val checkBatteryOptimizations =
         remember(context) {
             {
                 val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
-                if (pm != null) {
-                    pm.isIgnoringBatteryOptimizations(context.packageName)
-                } else {
-                    true
-                }
+                pm?.isIgnoringBatteryOptimizations(context.packageName) ?: true
             }
         }
     var isIgnoringBatteryOptimizations by remember { mutableStateOf(checkBatteryOptimizations()) }
     var isWarningDismissed by remember { mutableStateOf(false) }
-    val isStableBackground = isIgnoringBatteryOptimizations || isWarningDismissed
+    val showBatteryWarning = !(isIgnoringBatteryOptimizations || isWarningDismissed)
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -100,509 +261,222 @@ fun SettingsTab(onSelectCertificate: () -> Unit) {
                 }
             }
         lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val portInvalidStr = stringResource(R.string.port_validation_invalid)
+    val portCollisionStr = stringResource(R.string.port_validation_collision)
+
+    fun validatePort(
+        input: String,
+        onError: (String?) -> Unit,
+        onValid: (Int) -> Unit,
+    ) {
+        val parsed = input.toIntOrNull()
+        if (parsed == null || parsed < 1 || parsed > 65535) {
+            onError(portInvalidStr)
+            return
+        }
+        coroutineScope.launch {
+            val available = withContext(Dispatchers.IO) { isPortAvailable(parsed) }
+            if (available) {
+                onError(null)
+                onValid(parsed)
+            } else {
+                onError(portCollisionStr)
+            }
         }
     }
 
-    val portValidationInvalidStr = stringResource(R.string.port_validation_invalid)
-    val portValidationCollisionStr = stringResource(R.string.port_validation_collision)
-
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp),
+        contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        // Battery Optimization Warning Card
-        if (!isStableBackground) {
-            item {
+        item {
+            AnimatedVisibility(
+                visible = showBatteryWarning,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors =
-                        CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                        ),
+                    shape = SectionShape,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
                 ) {
                     Box(modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                text = stringResource(R.string.battery_optimization_header),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Icon(Icons.Default.BatteryAlert, null, tint = MaterialTheme.colorScheme.onErrorContainer)
+                                Text(
+                                    text = stringResource(R.string.battery_optimization_header),
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                )
+                            }
                             Text(
                                 text = stringResource(R.string.battery_optimization_desc),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.9f),
+                                color = MaterialTheme.colorScheme.onErrorContainer,
                             )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
+                            Button(
+                                onClick = { openBatteryOptimizationSettings(context) },
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                             ) {
-                                Text(
-                                    text = stringResource(R.string.battery_optimization_status_enabled),
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                Button(
-                                    onClick = { openBatteryOptimizationSettings(context) },
-                                    colors =
-                                        ButtonDefaults.buttonColors(
-                                            containerColor = MaterialTheme.colorScheme.error,
-                                        ),
-                                ) {
-                                    Text(stringResource(R.string.battery_optimization_button))
-                                }
+                                Text(stringResource(R.string.battery_optimization_button))
                             }
                         }
                         IconButton(
                             onClick = { isWarningDismissed = true },
-                            modifier =
-                                Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(4.dp),
+                            modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Dismiss warning",
-                                tint = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.6f),
+                                tint = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f),
                             )
                         }
                     }
                 }
             }
         }
-        // Network settings Card
-        item {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = stringResource(R.string.connection_settings_header),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
 
-                    Text(
-                        text = stringResource(R.string.port_label),
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+        item {
+            SettingsSection(Icons.Default.Lan, stringResource(R.string.connection_settings_header)) {
+                FieldLabel(stringResource(R.string.port_label))
+                PortField(
+                    value = AppState.portInput,
+                    enabled = !AppState.serverRunning,
+                    error = portError,
+                    onValueChange = { input ->
+                        if (!AppState.serverRunning) {
+                            AppState.updatePortInput(input)
+                            validatePort(input, { portError = it }) { AppState.updateServerPort(it) }
+                        }
+                    },
+                )
+            }
+        }
+
+        item {
+            SettingsSection(Icons.Default.Security, stringResource(R.string.security_header)) {
+                val securityOptions =
+                    listOf(
+                        SecurityMode.NONE to stringResource(R.string.security_mode_none),
+                        SecurityMode.PASSWORD to stringResource(R.string.security_mode_password),
+                        SecurityMode.MANUAL_APPROVAL to stringResource(R.string.security_mode_approval),
                     )
-                    OutlinedTextField(
-                        value = AppState.portInput,
+                DropdownField(
+                    label = stringResource(R.string.security_mode_label),
+                    options = securityOptions,
+                    selected = AppState.securityMode,
+                ) { AppState.updateSecurityMode(it) }
+                HelperText(
+                    when (AppState.securityMode) {
+                        SecurityMode.NONE -> stringResource(R.string.security_mode_none_desc)
+                        SecurityMode.PASSWORD -> stringResource(R.string.security_mode_password_desc)
+                        SecurityMode.MANUAL_APPROVAL -> stringResource(R.string.security_mode_approval_desc)
+                    },
+                )
+                Reveal(AppState.securityMode == SecurityMode.PASSWORD) {
+                    FieldLabel(stringResource(R.string.password_label))
+                    PasswordField(
+                        value = AppState.password,
+                        placeholder = stringResource(R.string.password_placeholder),
+                    ) { AppState.updatePassword(it) }
+                }
+            }
+        }
+
+        item {
+            SettingsSection(Icons.Default.Lock, stringResource(R.string.https_header)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.https_enabled_label),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = AppState.isHttpsEnabled,
+                        onCheckedChange = { AppState.updateHttpsEnabled(it) },
+                        enabled = !AppState.serverRunning,
+                    )
+                }
+                Reveal(AppState.isHttpsEnabled) {
+                    FieldLabel(stringResource(R.string.https_port_label))
+                    PortField(
+                        value = AppState.httpsPortInput,
+                        enabled = !AppState.serverRunning,
+                        error = httpsPortError,
                         onValueChange = { input ->
                             if (!AppState.serverRunning) {
-                                AppState.updatePortInput(input)
-                                val parsedPort = input.toIntOrNull()
-                                if (parsedPort == null || parsedPort < 1 || parsedPort > 65535) {
-                                    portError = portValidationInvalidStr
-                                } else {
-                                    coroutineScope.launch {
-                                        val available =
-                                            withContext(Dispatchers.IO) {
-                                                isPortAvailable(parsedPort)
-                                            }
-                                        if (!available) {
-                                            portError = portValidationCollisionStr
-                                        } else {
-                                            portError = null
-                                            AppState.updateServerPort(parsedPort)
-                                        }
-                                    }
-                                }
+                                AppState.updateHttpsPortInput(input)
+                                validatePort(input, { httpsPortError = it }) { AppState.updateHttpsPort(it) }
                             }
                         },
-                        isError = portError != null,
-                        supportingText = {
-                            portError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                        },
+                    )
+                    FieldLabel(stringResource(R.string.https_certificate_label))
+                    val certName =
+                        if (AppState.keystoreUri.isNotEmpty()) {
+                            DocumentFile.fromSingleUri(context, AppState.keystoreUri.toUri())?.name ?: AppState.keystoreUri
+                        } else {
+                            stringResource(R.string.https_no_certificate)
+                        }
+                    FilledTonalButton(
+                        onClick = onSelectCertificate,
                         enabled = !AppState.serverRunning,
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(top = 8.dp),
-                        singleLine = true,
-                    )
-                }
-            }
-        }
-
-        // Security Configuration Card
-        item {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.security_header),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    )
-
-                    Text(
-                        text = stringResource(R.string.security_mode_label),
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                    )
-
-                    var securityExpanded by remember { mutableStateOf(false) }
-                    val securityOptions =
-                        listOf(
-                            SecurityMode.NONE to stringResource(R.string.security_mode_none),
-                            SecurityMode.PASSWORD to stringResource(R.string.security_mode_password),
-                            SecurityMode.MANUAL_APPROVAL to stringResource(R.string.security_mode_approval),
-                        )
-                    val currentSecurityName = securityOptions.find { it.first == AppState.securityMode }?.second ?: stringResource(R.string.security_mode_none)
-
-                    ExposedDropdownMenuBox(
-                        expanded = securityExpanded,
-                        onExpandedChange = { securityExpanded = !securityExpanded },
-                    ) {
-                        OutlinedTextField(
-                            value = currentSecurityName,
-                            onValueChange = {},
-                            readOnly = true,
-                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = securityExpanded) },
-                            modifier =
-                                Modifier
-                                    .menuAnchor(MenuAnchorType.PrimaryNotEditable, true)
-                                    .fillMaxWidth(),
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
-                        )
-                        ExposedDropdownMenu(
-                            expanded = securityExpanded,
-                            onDismissRequest = { securityExpanded = false },
-                        ) {
-                            securityOptions.forEach { (mode, name) ->
-                                DropdownMenuItem(
-                                    text = { Text(name) },
-                                    onClick = {
-                                        AppState.updateSecurityMode(mode)
-                                        securityExpanded = false
-                                    },
-                                )
-                            }
-                        }
-                    }
-
-                    val currentSecurityDesc =
-                        when (AppState.securityMode) {
-                            SecurityMode.NONE -> stringResource(R.string.security_mode_none_desc)
-                            SecurityMode.PASSWORD -> stringResource(R.string.security_mode_password_desc)
-                            SecurityMode.MANUAL_APPROVAL -> stringResource(R.string.security_mode_approval_desc)
-                        }
-                    Text(
-                        text = currentSecurityDesc,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                    )
-
-                    if (AppState.securityMode == SecurityMode.PASSWORD) {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = stringResource(R.string.password_label),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                        )
-                        OutlinedTextField(
-                            value = AppState.password,
-                            onValueChange = { AppState.updatePassword(it) },
-                            placeholder = { Text(stringResource(R.string.password_placeholder)) },
-                            singleLine = true,
-                            visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
-                            trailingIcon = {
-                                IconButton(onClick = { showPassword = !showPassword }) {
-                                    Icon(
-                                        imageVector = if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                        contentDescription = "Toggle password visibility",
-                                    )
-                                }
-                            },
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 4.dp),
-                        )
-                    }
-                }
-            }
-        }
-
-        // HTTPS Configuration Card
-        item {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.https_header),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    )
-
-                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = stringResource(R.string.https_enabled_label),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                        )
-                        Switch(
-                            checked = AppState.isHttpsEnabled,
-                            onCheckedChange = { AppState.updateHttpsEnabled(it) },
-                            enabled = !AppState.serverRunning,
-                        )
+                        Text(stringResource(R.string.https_select_certificate))
                     }
-
-                    if (AppState.isHttpsEnabled) {
-                        Text(
-                            text = stringResource(R.string.https_port_label),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                        )
-                        OutlinedTextField(
-                            value = AppState.httpsPortInput,
-                            onValueChange = { input ->
-                                if (!AppState.serverRunning) {
-                                    AppState.updateHttpsPortInput(input)
-                                    val parsedPort = input.toIntOrNull()
-                                    if (parsedPort == null || parsedPort < 1 || parsedPort > 65535) {
-                                        httpsPortError = portValidationInvalidStr
-                                    } else {
-                                        coroutineScope.launch {
-                                            val available =
-                                                withContext(Dispatchers.IO) {
-                                                    isPortAvailable(parsedPort)
-                                                }
-                                            if (!available) {
-                                                httpsPortError = portValidationCollisionStr
-                                            } else {
-                                                httpsPortError = null
-                                                AppState.updateHttpsPort(parsedPort)
-                                            }
-                                        }
-                                    }
-                                }
-                            },
-                            isError = httpsPortError != null,
-                            supportingText = {
-                                httpsPortError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                            },
-                            enabled = !AppState.serverRunning,
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                        )
-
-                        Text(
-                            text = stringResource(R.string.https_certificate_label),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                        )
-
-                        val certName =
-                            if (AppState.keystoreUri.isNotEmpty()) {
-                                DocumentFile.fromSingleUri(context, AppState.keystoreUri.toUri())?.name
-                                    ?: AppState.keystoreUri
-                            } else {
-                                stringResource(R.string.https_no_certificate)
-                            }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Button(
-                                onClick = onSelectCertificate,
-                                enabled = !AppState.serverRunning,
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Text(stringResource(R.string.https_select_certificate))
-                            }
-                        }
-                        Text(
-                            text =
-                                if (AppState.keystoreUri.isNotEmpty()) {
-                                    stringResource(R.string.https_certificate_selected, certName)
-                                } else {
-                                    certName
-                                },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                        )
-
-                        Text(
-                            text = stringResource(R.string.https_password_label),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                        )
-                        OutlinedTextField(
-                            value = AppState.keystorePassword,
-                            onValueChange = { AppState.updateKeystorePassword(it) },
-                            placeholder = { Text(stringResource(R.string.https_password_placeholder)) },
-                            singleLine = true,
-                            enabled = !AppState.serverRunning,
-                            visualTransformation = if (showHttpsPassword) VisualTransformation.None else PasswordVisualTransformation(),
-                            trailingIcon = {
-                                IconButton(onClick = { showHttpsPassword = !showHttpsPassword }) {
-                                    Icon(
-                                        imageVector = if (showHttpsPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                        contentDescription = "Toggle password visibility",
-                                    )
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
+                    HelperText(
+                        if (AppState.keystoreUri.isNotEmpty()) {
+                            stringResource(R.string.https_certificate_selected, certName)
+                        } else {
+                            certName
+                        },
+                    )
+                    FieldLabel(stringResource(R.string.https_password_label))
+                    PasswordField(
+                        value = AppState.keystorePassword,
+                        placeholder = stringResource(R.string.https_password_placeholder),
+                        enabled = !AppState.serverRunning,
+                    ) { AppState.updateKeystorePassword(it) }
                 }
             }
         }
 
-        // Appearance and Localization Card
         item {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.appearance_interface_header),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    )
-
-                    // Theme selector
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = stringResource(R.string.theme_label),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                        )
-
-                        var themeExpanded by remember { mutableStateOf(false) }
-                        val themeOptions =
-                            listOf(
-                                "System" to stringResource(R.string.theme_system),
-                                "Light" to stringResource(R.string.theme_light),
-                                "Dark" to stringResource(R.string.theme_dark),
-                            )
-                        val currentThemeName = themeOptions.find { it.first == AppState.selectedTheme }?.second ?: stringResource(R.string.theme_system)
-
-                        ExposedDropdownMenuBox(
-                            expanded = themeExpanded,
-                            onExpandedChange = { themeExpanded = !themeExpanded },
-                        ) {
-                            OutlinedTextField(
-                                value = currentThemeName,
-                                onValueChange = {},
-                                readOnly = true,
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = themeExpanded) },
-                                modifier =
-                                    Modifier
-                                        .menuAnchor(MenuAnchorType.PrimaryNotEditable, true)
-                                        .fillMaxWidth(),
-                                shape = RoundedCornerShape(8.dp),
-                                colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
-                            )
-                            ExposedDropdownMenu(
-                                expanded = themeExpanded,
-                                onDismissRequest = { themeExpanded = false },
-                            ) {
-                                themeOptions.forEach { (themeValue, themeName) ->
-                                    DropdownMenuItem(
-                                        text = { Text(themeName) },
-                                        onClick = {
-                                            AppState.updateTheme(themeValue)
-                                            themeExpanded = false
-                                        },
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
-
-                    // Language Selector
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = stringResource(R.string.language_label),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                        )
-
-                        var langExpanded by remember { mutableStateOf(false) }
-                        val languageOptions =
-                            listOf(
-                                "en" to stringResource(R.string.language_en),
-                                "he" to stringResource(R.string.language_he),
-                                "fr" to stringResource(R.string.language_fr),
-                                "ru" to stringResource(R.string.language_ru),
-                                "es" to stringResource(R.string.language_es),
-                                "ar" to stringResource(R.string.language_ar),
-                            )
-                        val currentLangName = languageOptions.find { it.first == AppState.selectedLanguage }?.second ?: stringResource(R.string.language_en)
-
-                        ExposedDropdownMenuBox(
-                            expanded = langExpanded,
-                            onExpandedChange = { langExpanded = !langExpanded },
-                        ) {
-                            OutlinedTextField(
-                                value = currentLangName,
-                                onValueChange = {},
-                                readOnly = true,
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = langExpanded) },
-                                modifier =
-                                    Modifier
-                                        .menuAnchor(MenuAnchorType.PrimaryNotEditable, true)
-                                        .fillMaxWidth(),
-                                shape = RoundedCornerShape(8.dp),
-                                colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
-                            )
-                            ExposedDropdownMenu(
-                                expanded = langExpanded,
-                                onDismissRequest = { langExpanded = false },
-                            ) {
-                                languageOptions.forEach { (code, name) ->
-                                    DropdownMenuItem(
-                                        text = { Text(name) },
-                                        onClick = {
-                                            AppState.updateLanguage(code)
-                                            val locale =
-                                                when (code) {
-                                                    "he" -> Locale.forLanguageTag("he")
-                                                    else -> Locale.forLanguageTag(code)
-                                                }
-                                            Locale.setDefault(locale)
-                                            langExpanded = false
-                                        },
-                                    )
-                                }
-                            }
-                        }
-                    }
+            SettingsSection(Icons.Default.Palette, stringResource(R.string.appearance_interface_header)) {
+                DropdownField(
+                    label = stringResource(R.string.theme_label),
+                    options =
+                        listOf(
+                            "System" to stringResource(R.string.theme_system),
+                            "Light" to stringResource(R.string.theme_light),
+                            "Dark" to stringResource(R.string.theme_dark),
+                        ),
+                    selected = AppState.selectedTheme,
+                ) { AppState.updateTheme(it) }
+                DropdownField(
+                    label = stringResource(R.string.language_label),
+                    options =
+                        listOf(
+                            "en" to stringResource(R.string.language_en),
+                            "he" to stringResource(R.string.language_he),
+                            "fr" to stringResource(R.string.language_fr),
+                            "ru" to stringResource(R.string.language_ru),
+                            "es" to stringResource(R.string.language_es),
+                            "ar" to stringResource(R.string.language_ar),
+                        ),
+                    selected = AppState.selectedLanguage,
+                ) { code ->
+                    AppState.updateLanguage(code)
+                    Locale.setDefault(Locale.forLanguageTag(code))
                 }
             }
         }

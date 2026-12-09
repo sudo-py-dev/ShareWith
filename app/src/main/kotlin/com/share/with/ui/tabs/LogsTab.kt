@@ -92,7 +92,7 @@ fun LogsTab() {
                                         if (log.contains("alert", ignoreCase = true) || log.contains("failed", ignoreCase = true) || log.contains("Error", ignoreCase = true)) {
                                             MaterialTheme.colorScheme.error
                                         } else if (log.contains("APPROVED")) {
-                                            Color(0xFF10B981)
+                                            Color(0xFF1E8E3E)
                                         } else {
                                             MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
                                         },
