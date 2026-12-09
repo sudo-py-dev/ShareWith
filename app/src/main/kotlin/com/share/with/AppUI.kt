@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +25,6 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -39,7 +39,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import com.share.with.ui.components.LocalizedContext
 import com.share.with.ui.dialogs.InAppFilePickerDialog
 import com.share.with.ui.tabs.LogsTab
@@ -140,7 +139,7 @@ fun AppUI() {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     topBar = {
-                        TopAppBar(
+                        CenterAlignedTopAppBar(
                             title = {
                                 Text(
                                     text = stringResource(R.string.app_name),
@@ -160,7 +159,7 @@ fun AppUI() {
                     bottomBar = {
                         NavigationBar(
                             containerColor = MaterialTheme.colorScheme.surface,
-                            tonalElevation = 3.dp,
+                            tonalElevation = Elevation.navBar,
                         ) {
                             NavigationBarItem(
                                 icon = { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null) },
@@ -195,12 +194,12 @@ fun AppUI() {
                                 .fillMaxSize()
                                 .padding(paddingValues)
                                 .background(MaterialTheme.colorScheme.background)
-                                .padding(horizontal = 16.dp),
+                                .padding(horizontal = Spacing.lg),
                     ) {
                         AnimatedContent(
                             targetState = currentTab,
                             transitionSpec = {
-                                fadeIn(tween(220, delayMillis = 90)) togetherWith fadeOut(tween(90))
+                                fadeIn(tween(Motion.ENTER_MS, delayMillis = Motion.DELAY_MS)) togetherWith fadeOut(tween(Motion.EXIT_MS))
                             },
                         ) { tab ->
                             when (tab) {

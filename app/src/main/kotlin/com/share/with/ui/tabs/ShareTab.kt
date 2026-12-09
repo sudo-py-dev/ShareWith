@@ -2,6 +2,8 @@ package com.share.with.ui.tabs
 
 import android.content.Intent
 import android.os.Build
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -19,18 +21,20 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CloudDone
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,13 +57,19 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.share.with.AppShapes
 import com.share.with.AppState
+import com.share.with.Elevation
 import com.share.with.FileSharingService
+import com.share.with.FontSizes
 import com.share.with.R
 import com.share.with.SecurityMode
+import com.share.with.Size
+import com.share.with.Spacing
+import com.share.with.Status
+import com.share.with.Stroke
 import com.share.with.ui.components.ActiveSessionRow
+import com.share.with.ui.components.AppCard
 import com.share.with.ui.components.BlockedIpRow
 import com.share.with.ui.components.PendingApprovalRow
 import com.share.with.ui.components.SharedFileRow
@@ -77,176 +87,169 @@ fun ShareTab(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = Spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
         // Status Card
         item {
+            val isBusy = AppState.serverStopping || AppState.serverStarting
+            val running = AppState.serverRunning
+            val containerColor by animateColorAsState(
+                targetValue = if (running) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
+                label = "statusContainer",
+            )
+            val accentColor by animateColorAsState(
+                targetValue =
+                    when {
+                        isBusy -> Status.warning
+                        running -> Status.success
+                        else -> Status.danger
+                    },
+                label = "statusAccent",
+            )
+            val statusText =
+                when {
+                    AppState.serverStopping -> stringResource(R.string.status_stopping)
+                    AppState.serverStarting -> stringResource(R.string.status_starting)
+                    running -> stringResource(R.string.status_running)
+                    else -> stringResource(R.string.status_stopped)
+                }
+            val toggleServer = {
+                if (running) {
+                    FileSharingService.stopService(context)
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    androidx.core.content.ContextCompat.checkSelfPermission(
+                        context,
+                        android.Manifest.permission.POST_NOTIFICATIONS,
+                    ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                ) {
+                    onRequestNotificationPermission()
+                } else {
+                    AppState.detectLocalIp()
+                    FileSharingService.startService(context)
+                }
+            }
             Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                modifier = Modifier.fillMaxWidth().animateContentSize(),
+                shape = AppShapes.large,
+                colors = CardDefaults.cardColors(containerColor = containerColor),
+                elevation = CardDefaults.cardElevation(defaultElevation = Elevation.card),
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(
+                    modifier = Modifier.padding(Spacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.lg),
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                     ) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(Size.avatar)
+                                    .clip(AppShapes.pill)
+                                    .background(accentColor.copy(alpha = 0.18f)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = if (running) Icons.Default.CloudDone else Icons.Default.CloudOff,
+                                contentDescription = null,
+                                tint = accentColor,
+                                modifier = Modifier.size(Size.iconSmall),
+                            )
+                        }
                         Column {
                             Text(
                                 text = stringResource(R.string.server_status),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            val statusDotColor by animateColorAsState(
-                                targetValue =
-                                    if (AppState.serverStopping || AppState.serverStarting) {
-                                        Color(0xFFF9AB00)
-                                    } else if (AppState.serverRunning) {
-                                        Color(0xFF1E8E3E)
-                                    } else {
-                                        Color(0xFFD93025)
-                                    },
-                                label = "statusDot",
+                            Text(
+                                text = statusText,
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                             )
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(top = 4.dp),
-                            ) {
-                                Box(
-                                    modifier =
-                                        Modifier
-                                            .size(8.dp)
-                                            .clip(RoundedCornerShape(50))
-                                            .background(statusDotColor),
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text =
-                                        if (AppState.serverStopping) {
-                                            stringResource(R.string.status_stopping)
-                                        } else if (AppState.serverStarting) {
-                                            stringResource(R.string.status_starting)
-                                        } else if (AppState.serverRunning) {
-                                            stringResource(R.string.status_running)
-                                        } else {
-                                            stringResource(R.string.status_stopped)
-                                        },
-                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                )
-                            }
-                        }
-
-                        Button(
-                            onClick = {
-                                if (AppState.serverRunning) {
-                                    FileSharingService.stopService(context)
-                                } else {
-                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                        val hasPermission =
-                                            androidx.core.content.ContextCompat.checkSelfPermission(
-                                                context,
-                                                android.Manifest.permission.POST_NOTIFICATIONS,
-                                            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-
-                                        if (!hasPermission) {
-                                            onRequestNotificationPermission()
-                                        } else {
-                                            AppState.detectLocalIp()
-                                            FileSharingService.startService(context)
-                                        }
-                                    } else {
-                                        AppState.detectLocalIp()
-                                        FileSharingService.startService(context)
-                                    }
-                                }
-                            },
-                            enabled = !AppState.serverStopping && !AppState.serverStarting,
-                            colors =
-                                ButtonDefaults.buttonColors(
-                                    containerColor = if (AppState.serverRunning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                                ),
-                        ) {
-                            if (AppState.serverStopping) {
-                                Text(stringResource(R.string.status_stopping))
-                            } else if (AppState.serverStarting) {
-                                Text(stringResource(R.string.status_starting))
-                            } else {
-                                Text(
-                                    if (AppState.serverRunning) {
-                                        stringResource(
-                                            R.string.stop_server,
-                                        )
-                                    } else {
-                                        stringResource(R.string.start_server)
-                                    },
-                                )
-                            }
                         }
                     }
 
-                    if (AppState.serverRunning && serverUrl != null) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f))
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        Text(
-                            text = stringResource(R.string.server_address),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    Button(
+                        onClick = toggleServer,
+                        enabled = !isBusy,
+                        modifier = Modifier.fillMaxWidth().height(Size.button),
+                        colors =
+                            ButtonDefaults.buttonColors(
+                                containerColor = if (running) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                                contentColor = if (running) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onPrimary,
+                            ),
+                    ) {
+                        Icon(
+                            imageVector = if (running) Icons.Default.Stop else Icons.Default.PlayArrow,
+                            contentDescription = null,
+                            modifier = Modifier.size(Size.iconSmall),
                         )
-                        Row(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                        Spacer(modifier = Modifier.width(Spacing.sm))
+                        Text(
+                            text = if (running) stringResource(R.string.stop_server) else stringResource(R.string.start_server),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+
+                    if (running && serverUrl != null) {
+                        Surface(
+                            shape = AppShapes.medium,
+                            color = MaterialTheme.colorScheme.surface,
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text(
-                                text = serverUrl,
-                                style =
-                                    MaterialTheme.typography.bodyLarge.copy(
-                                        color = MaterialTheme.colorScheme.primary,
-                                        fontWeight = FontWeight.SemiBold,
-                                    ),
-                                modifier = Modifier.weight(1f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Row {
-                                IconButton(
-                                    onClick = {
-                                        clipboardManager.setText(AnnotatedString(serverUrl))
-                                        AppState.addLog(context.getString(R.string.log_url_copied))
-                                    },
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.ContentCopy,
-                                        contentDescription = stringResource(R.string.copy_link_button),
-                                        tint = MaterialTheme.colorScheme.primary,
+                            Column(modifier = Modifier.padding(start = Spacing.md, top = Spacing.sm, end = Spacing.xs, bottom = Spacing.xs)) {
+                                Text(
+                                    text = stringResource(R.string.server_address),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        text = serverUrl,
+                                        style =
+                                            MaterialTheme.typography.bodyLarge.copy(
+                                                color = MaterialTheme.colorScheme.primary,
+                                                fontWeight = FontWeight.SemiBold,
+                                            ),
+                                        modifier = Modifier.weight(1f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
-                                }
-                                IconButton(
-                                    onClick = {
-                                        val sendIntent: Intent =
-                                            Intent().apply {
-                                                action = Intent.ACTION_SEND
-                                                putExtra(Intent.EXTRA_TEXT, serverUrl)
-                                                type = "text/plain"
-                                            }
-                                        val shareIntent = Intent.createChooser(sendIntent, null)
-                                        shareIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        context.startActivity(shareIntent)
-                                        AppState.addLog(context.getString(R.string.log_url_shared))
-                                    },
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Share,
-                                        contentDescription = stringResource(R.string.share_link_button),
-                                        tint = MaterialTheme.colorScheme.primary,
-                                    )
+                                    IconButton(
+                                        onClick = {
+                                            clipboardManager.setText(AnnotatedString(serverUrl))
+                                            AppState.addLog(context.getString(R.string.log_url_copied))
+                                        },
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.ContentCopy,
+                                            contentDescription = stringResource(R.string.copy_link_button),
+                                            tint = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = {
+                                            val sendIntent: Intent =
+                                                Intent().apply {
+                                                    action = Intent.ACTION_SEND
+                                                    putExtra(Intent.EXTRA_TEXT, serverUrl)
+                                                    type = "text/plain"
+                                                }
+                                            val shareIntent = Intent.createChooser(sendIntent, null)
+                                            shareIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                            context.startActivity(shareIntent)
+                                            AppState.addLog(context.getString(R.string.log_url_shared))
+                                        },
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Share,
+                                            contentDescription = stringResource(R.string.share_link_button),
+                                            tint = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -258,17 +261,14 @@ fun ShareTab(
         // QR Code Card
         if (AppState.serverRunning && serverUrl != null) {
             item {
-                Card(
+                AppCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                 ) {
                     Column(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .padding(16.dp),
+                                .padding(Spacing.lg),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
@@ -276,7 +276,7 @@ fun ShareTab(
                             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                             textAlign = TextAlign.Center,
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(Spacing.md))
 
                         val foregroundColor = MaterialTheme.colorScheme.onSurface
                         val backgroundColor = MaterialTheme.colorScheme.surface
@@ -286,13 +286,13 @@ fun ShareTab(
                             }
                         if (qrBitmap != null) {
                             Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
+                                shape = AppShapes.medium,
+                                border = BorderStroke(Stroke.hairline, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
                                 color = backgroundColor,
                                 modifier =
                                     Modifier
-                                        .size(180.dp)
-                                        .padding(8.dp),
+                                        .size(Size.qrCode)
+                                        .padding(Spacing.sm),
                             ) {
                                 androidx.compose.foundation.Image(
                                     bitmap = qrBitmap,
@@ -308,13 +308,10 @@ fun ShareTab(
 
         // Shared File List Card
         item {
-            Card(
+            AppCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(Spacing.lg)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -324,7 +321,7 @@ fun ShareTab(
                             text = stringResource(R.string.shared_files_header),
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                             IconButton(onClick = onAddFile) {
                                 Icon(
                                     Icons.Default.Add,
@@ -342,24 +339,24 @@ fun ShareTab(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(Spacing.sm))
 
                     if (AppState.sharedItems.isEmpty()) {
                         Box(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .height(120.dp),
+                                    .height(Size.emptyState),
                             contentAlignment = Alignment.Center,
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(
                                     imageVector = Icons.Default.FolderOpen,
                                     contentDescription = null,
-                                    modifier = Modifier.size(32.dp),
+                                    modifier = Modifier.size(Size.iconLarge),
                                     tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
                                 )
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(Spacing.sm))
                                 Text(
                                     text = stringResource(R.string.empty_shared_list),
                                     style = MaterialTheme.typography.bodyMedium,
@@ -371,7 +368,7 @@ fun ShareTab(
                     } else {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                         ) {
                             for (item in AppState.sharedItems) {
                                 SharedFileRow(
@@ -401,7 +398,7 @@ fun ShareTab(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(Spacing.sm))
                         TextButton(
                             onClick = {
                                 AppState.clearSharedItems()
@@ -419,19 +416,16 @@ fun ShareTab(
 
         // Clients List Card
         item {
-            Card(
+            AppCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(Spacing.lg)) {
                     Text(
                         text = stringResource(R.string.clients_header),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(Spacing.md))
 
                     val showPending = AppState.securityMode == SecurityMode.MANUAL_APPROVAL
                     val showBlocked = AppState.blockedIps.isNotEmpty()
@@ -447,12 +441,12 @@ fun ShareTab(
                     }
 
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                         modifier =
                             Modifier
                                 .fillMaxWidth()
                                 .horizontalScroll(rememberScrollState())
-                                .padding(vertical = 4.dp),
+                                .padding(vertical = Spacing.xs),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         ConnectionTabChip(
@@ -480,7 +474,7 @@ fun ShareTab(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(Spacing.lg))
 
                     when (clientTab) {
                         "active" -> {
@@ -489,13 +483,13 @@ fun ShareTab(
                                     text = stringResource(R.string.no_active_sessions),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.sm),
                                     textAlign = TextAlign.Center,
                                 )
                             } else {
                                 Column(
                                     modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                                 ) {
                                     for (active in AppState.activeSessions) {
                                         ActiveSessionRow(active)
@@ -509,13 +503,13 @@ fun ShareTab(
                                     text = stringResource(R.string.no_pending_approvals),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.sm),
                                     textAlign = TextAlign.Center,
                                 )
                             } else {
                                 Column(
                                     modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                                 ) {
                                     for (pending in AppState.pendingApprovals) {
                                         PendingApprovalRow(pending)
@@ -526,7 +520,7 @@ fun ShareTab(
                         "blocked" -> {
                             Column(
                                 modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                             ) {
                                 for (blockedIp in AppState.blockedIps) {
                                     BlockedIpRow(blockedIp)
@@ -553,14 +547,14 @@ fun ConnectionTabChip(
 
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(Spacing.xl),
         color = containerColor,
         contentColor = contentColor,
-        border = BorderStroke(1.dp, strokeColor),
-        modifier = Modifier.height(36.dp),
+        border = BorderStroke(Stroke.hairline, strokeColor),
+        modifier = Modifier.height(Size.control),
     ) {
         Box(
-            modifier = Modifier.padding(horizontal = 14.dp),
+            modifier = Modifier.padding(horizontal = Spacing.md),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -568,7 +562,7 @@ fun ConnectionTabChip(
                 style =
                     MaterialTheme.typography.labelMedium.copy(
                         fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold,
-                        letterSpacing = 0.1.sp,
+                        letterSpacing = FontSizes.tightSpacing,
                     ),
                 maxLines = 1,
             )

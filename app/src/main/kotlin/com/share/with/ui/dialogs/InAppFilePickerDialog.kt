@@ -36,8 +36,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import com.share.with.AppShapes
 import com.share.with.R
+import com.share.with.Size
+import com.share.with.Spacing
+import com.share.with.Status
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -78,12 +81,12 @@ fun InAppFilePickerDialog(
             Text(if (isDirectoryMode) stringResource(R.string.picker_select_folder) else stringResource(R.string.picker_select_file))
         },
         text = {
-            Column(modifier = Modifier.fillMaxWidth().height(400.dp)) {
+            Column(modifier = Modifier.fillMaxWidth().height(Size.listHeight)) {
                 Text(
                     text = currentDir.absolutePath,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 8.dp),
+                    modifier = Modifier.padding(bottom = Spacing.sm),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -95,11 +98,11 @@ fun InAppFilePickerDialog(
                             Modifier
                                 .fillMaxWidth()
                                 .clickable { currentDir = parentFile }
-                                .padding(vertical = 8.dp),
+                                .padding(vertical = Spacing.sm),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(Spacing.sm))
                         Text(
                             stringResource(R.string.picker_go_up),
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
@@ -110,7 +113,7 @@ fun InAppFilePickerDialog(
 
                 LazyColumn(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
                 ) {
                     items(filesList) { file ->
                         val isDir = file.isDirectory
@@ -126,16 +129,16 @@ fun InAppFilePickerDialog(
                                             onDismiss()
                                         }
                                     }
-                                    .padding(vertical = 10.dp, horizontal = 4.dp),
+                                    .padding(vertical = Spacing.sm, horizontal = Spacing.xs),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
                                 imageVector = if (isDir) Icons.Default.Folder else Icons.AutoMirrored.Filled.InsertDriveFile,
-                                tint = if (isDir) Color(0xFFF9AB00) else Color(0xFF8AB4F8),
+                                tint = if (isDir) Status.warning else MaterialTheme.colorScheme.primary,
                                 contentDescription = null,
-                                modifier = Modifier.size(24.dp),
+                                modifier = Modifier.size(Spacing.xl),
                             )
-                            Spacer(modifier = Modifier.width(12.dp))
+                            Spacer(modifier = Modifier.width(Spacing.md))
                             Text(
                                 text = file.name,
                                 style = MaterialTheme.typography.bodyMedium,
