@@ -83,7 +83,7 @@ fun SharedFileRow(
                 IconButton(onClick = onRemove) {
                     Icon(
                         imageVector = Icons.Default.Delete,
-                        contentDescription = "Remove",
+                        contentDescription = stringResource(R.string.remove_button),
                         tint = MaterialTheme.colorScheme.error,
                     )
                 }

@@ -20,6 +20,8 @@
     <string name="add_folder_button">הוסף תיקייה</string>
     <string name="copy_link_button">העתק קישור</string>
     <string name="share_link_button">שתף קישור</string>
+    <string name="remove_button">הסר</string>
+    <string name="close_button">סגור</string>
     <string name="clear_all_button">נקה הכל</string>
     <string name="empty_shared_list">לא נבחרו קבצים. הוסף קבצים כדי להתחיל לשתף.</string>
     

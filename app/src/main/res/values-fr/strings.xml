@@ -20,6 +20,8 @@
     <string name="add_folder_button">Ajouter un dossier</string>
     <string name="copy_link_button">Copier le lien</string>
     <string name="share_link_button">Partager le lien</string>
+    <string name="remove_button">Retirer</string>
+    <string name="close_button">Fermer</string>
     <string name="clear_all_button">Tout effacer</string>
     <string name="empty_shared_list">Aucun fichier sélectionné. Ajoutez des fichiers pour commencer le partage.</string>
     
