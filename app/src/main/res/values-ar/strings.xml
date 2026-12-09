@@ -174,4 +174,10 @@
     <string name="version_unknown">غير معروف</string>
     <string name="web_up_button">المستوى الأعلى</string>
     <string name="web_path_label">مسار المجلد</string>
+    <string name="device_unknown">جهاز غير معروف</string>
+    <string name="device_on_os">%1$s على %2$s</string>
+    <string name="disconnect_button">قطع الاتصال</string>
+    <string name="block_button">حظر</string>
+    <string name="connection_requested_at">طُلب في %1$s</string>
+    <string name="connection_since">متصل منذ %1$s</string>
 </resources>
