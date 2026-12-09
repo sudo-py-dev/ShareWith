@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -156,6 +157,12 @@ fun AppUI() {
                         )
                     },
                     bottomBar = {
+                        val navItemColors =
+                            NavigationBarItemDefaults.colors(
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                            )
                         NavigationBar(
                             containerColor = MaterialTheme.colorScheme.surface,
                             tonalElevation = Elevation.navBar,
@@ -165,18 +172,21 @@ fun AppUI() {
                                 label = { Text(stringResource(R.string.tab_share)) },
                                 selected = currentTab == "Share",
                                 onClick = { currentTab = "Share" },
+                                colors = navItemColors,
                             )
                             NavigationBarItem(
                                 icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
                                 label = { Text(stringResource(R.string.tab_logs)) },
                                 selected = currentTab == "Logs",
                                 onClick = { currentTab = "Logs" },
+                                colors = navItemColors,
                             )
                             NavigationBarItem(
                                 icon = { Icon(Icons.Default.Settings, contentDescription = null) },
                                 label = { Text(stringResource(R.string.tab_settings)) },
                                 selected = currentTab == "Settings",
                                 onClick = { currentTab = "Settings" },
+                                colors = navItemColors,
                             )
                         }
                     },
@@ -187,7 +197,7 @@ fun AppUI() {
                                 .fillMaxSize()
                                 .padding(paddingValues)
                                 .background(MaterialTheme.colorScheme.background)
-                                .padding(horizontal = Spacing.lg),
+                                .padding(start = Spacing.lg, top = Spacing.lg, end = Spacing.lg),
                     ) {
                         AnimatedContent(
                             targetState = currentTab,

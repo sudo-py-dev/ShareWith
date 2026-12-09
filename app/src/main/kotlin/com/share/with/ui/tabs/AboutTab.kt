@@ -97,7 +97,8 @@ private fun InfoRow(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            text = value,
+            // Isolate left-to-right so versions like 1.1.0-alpha.4 are not reordered in RTL layouts.
+            text = "\u2066$value\u2069",
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
             color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
         )
