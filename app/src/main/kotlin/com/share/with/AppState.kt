@@ -126,7 +126,7 @@ object AppState {
 
     fun updatePassword(pass: String) {
         password = pass
-        prefs?.edit { putString("password", pass) }
+        prefs?.edit { putString("password", SecretStore.encrypt(pass)) }
     }
 
     fun updateHttpsEnabled(enabled: Boolean) {
@@ -151,7 +151,7 @@ object AppState {
 
     fun updateKeystorePassword(pass: String) {
         keystorePassword = pass
-        prefs?.edit { putString("keystore_password", pass) }
+        prefs?.edit { putString("keystore_password", SecretStore.encrypt(pass)) }
     }
 
     fun addSharedItem(
@@ -198,6 +198,18 @@ object AppState {
         detectLocalIp()
     }
 
+    private fun migrateLegacySecrets(
+        storedPassword: String,
+        storedKeystorePassword: String,
+    ) {
+        if (storedPassword.isNotEmpty() && !storedPassword.startsWith(SecretStore.PREFIX)) {
+            updatePassword(password)
+        }
+        if (storedKeystorePassword.isNotEmpty() && !storedKeystorePassword.startsWith(SecretStore.PREFIX)) {
+            updateKeystorePassword(keystorePassword)
+        }
+    }
+
     private fun loadSettings() {
         prefs?.let { p ->
             selectedTheme = p.getString("theme", "System") ?: "System"
@@ -208,13 +220,16 @@ object AppState {
             val modeStr = p.getString("security_mode", SecurityMode.MANUAL_APPROVAL.name)
             securityMode = SecurityMode.entries.find { it.name == modeStr } ?: SecurityMode.MANUAL_APPROVAL
 
-            password = p.getString("password", "") ?: ""
+            val storedPassword = p.getString("password", "") ?: ""
+            password = SecretStore.decrypt(storedPassword)
 
             isHttpsEnabled = p.getBoolean("https_enabled", false)
             httpsPort = p.getInt("https_port", 443)
             httpsPortInput = p.getString("https_port_input", "443") ?: "443"
             keystoreUri = p.getString("keystore_uri", "") ?: ""
-            keystorePassword = p.getString("keystore_password", "") ?: ""
+            val storedKeystorePassword = p.getString("keystore_password", "") ?: ""
+            keystorePassword = SecretStore.decrypt(storedKeystorePassword)
+            migrateLegacySecrets(storedPassword, storedKeystorePassword)
 
             try {
                 val array = JSONArray(p.getString("blocked_ips", "[]"))
